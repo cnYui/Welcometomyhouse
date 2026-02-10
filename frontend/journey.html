@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>我的行程 - Welcome to my house</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <!-- 配置高德地图安全密钥（必须在加载JS API之前设置） -->
+    <script type="text/javascript">
+        window._AMapSecurityConfig = {
+            securityJsCode: 'a096728c5e8eadaf7b4c2d88b2ea9f26',
+        }
+    </script>
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=eff8ab024dd806b392d1216eb0f7abdb&plugin=AMap.PlaceSearch,AMap.Geocoder"></script>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        body {
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100vw;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: minmax(300px, 400px) 1fr;
+            grid-template-rows: 120px 1fr 180px;
+            gap: 0;
+            border: 10px solid #000;
+            background-color: #fff;
+            box-sizing: border-box;
+        }
+
+        /* Header */
+        .header {
+            grid-column: span 2;
+            background-color: #2B59FF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            color: #fff;
+            border-bottom: 10px solid #000;
+        }
+
+        .header-title {
+            font-family: 'DelaGothicOne';
+            font-size: 48px;
+            text-transform: uppercase;
+            text-shadow: 6px 6px 0px #000;
+            -webkit-text-stroke: 3px #000;
+        }
+
+        .back-btn {
+            font-size: 32px;
+            width: 80px;
+            height: 80px;
+            background-color: #FFD600;
+            border: 6px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            box-shadow: 8px 8px 0px #000;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .back-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            padding: 40px;
+            border-right: 10px solid #000;
+            overflow-y: auto;
+            max-height: calc(100vh - 340px);
+        }
+
+        .section-title {
+            font-family: 'DelaGothicOne';
+            font-size: 28px;
+            margin-bottom: 20px;
+            background-color: #9747FF;
+            color: #fff;
+            padding: 10px 20px;
+            border: 5px solid #000;
+            box-shadow: 6px 6px 0px #000;
+            display: inline-block;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            border: 4px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #fff;
+            position: relative;
+        }
+
+        .day.active {
+            background-color: #FF5C00;
+            color: #fff;
+        }
+
+        .day.starred::after {
+            content: '★';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            color: #FFD600;
+            font-size: 16px;
+        }
+
+        /* Map Section */
+        .map-section {
+            padding: 40px;
+            position: relative;
+        }
+
+        #map-container {
+            width: 100%;
+            height: 100%;
+            border: 8px solid #000;
+            box-shadow: 10px 10px 0px #000;
+        }
+
+        .journey-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .journey-card {
+            background: #fff;
+            border: 6px solid #000;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 8px 8px 0px #000;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .journey-card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 11px 11px 0px #000;
+        }
+
+        .journey-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .journey-location {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .journey-time {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .delete-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            background: #ff4444;
+            border: 3px solid #000;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .journey-card:hover .delete-btn {
+            display: flex;
+        }
+
+        .delete-btn:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        .delete-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            grid-column: span 2;
+            background-color: #00E676;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 10px solid #000;
+        }
+
+        .upload-btn {
+            background-color: #fff;
+            color: #000;
+            font-family: 'AlibabaPuHuiTi', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 32px;
+            font-weight: 400;
+            padding: 20px 60px;
+            border: 8px solid #000;
+            box-shadow: 15px 15px 0px #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.2s;
+        }
+
+        .upload-btn:hover {
+            background-color: #FFD600;
+        }
+
+        /* Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border: 10px solid #000;
+            padding: 40px;
+            width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 20px 20px 0px #000;
+        }
+
+        .modal-title {
+            font-family: 'AlibabaPuHuiTi', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 36px;
+            font-weight: 400;
+            margin-bottom: 30px;
+            background: #2B59FF;
+            color: #fff;
+            padding: 15px;
+            border: 6px solid #000;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 4px solid #000;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border: 6px solid #000;
+            margin-top: 10px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 6px solid #000;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px #000;
+            transition: transform 0.1s;
+        }
+
+        .btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        .btn-primary {
+            background: #00E676;
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #000;
+        }
+
+        .voice-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #FF5C00;
+            color: #fff;
+            border: 4px solid #000;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .voice-btn.recording {
+            background: #f00;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="back-btn" onclick="navigateTo('/')">
+                <i class="ri-arrow-left-line"></i>
+            </div>
+            <h1 class="header-title">MY JOURNEY</h1>
+            <div class="back-btn" style="background-color: #FF66C4;">
+                <i class="ri-user-smile-line"></i>
+            </div>
+        </header>
+
+        <!-- Calendar Section -->
+        <aside class="calendar-section">
+            <div class="section-title">CALENDAR</div>
+            <div style="font-size: 20px; margin-bottom: 15px; font-weight: bold;">
+                <span id="currentMonth">2026年2月</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- 动态生成日历 -->
+            </div>
+
+            <div class="section-title" style="background: #FF5C00; margin-top: 20px;">行程</div>
+            <div class="journey-list" id="todayJourneys">
+                <!-- 动态加载今日行程 -->
+            </div>
+        </aside>
+
+        <!-- Map Section -->
+        <main class="map-section">
+            <div id="map-container"></div>
+        </main>
+
+        <!-- Upload Section -->
+        <footer class="upload-section">
+            <button class="upload-btn" onclick="openUploadModal()">
+                <i class="ri-add-circle-line"></i>
+                上传行程记录
+            </button>
+        </footer>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-title">上传行程记录</div>
+            <form id="uploadForm" onsubmit="submitJourney(event)">
+                <div class="form-group">
+                    <label class="form-label">标题</label>
+                    <input type="text" class="form-input" id="journeyTitle" placeholder="给这次行程起个名字" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">地点</label>
+                    <div style="position: relative;">
+                        <input type="text" class="form-input" id="journeyLocation" placeholder="搜索地点" required autocomplete="off">
+                        <div id="locationResults" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 4px solid #000; max-height: 300px; overflow-y: auto; z-index: 1000;"></div>
+                    </div>
+                    <input type="hidden" id="locationLat">
+                    <input type="hidden" id="locationLng">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">访问时间</label>
+                    <input type="datetime-local" class="form-input" id="visitTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">上传图片</label>
+                    <input type="file" id="journeyImage" accept="image/*" onchange="previewImage(event)">
+                    <img id="imagePreview" class="image-preview" style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">文字记录</label>
+                    <textarea class="form-textarea" id="journeyDescription" placeholder="记录你在这里的故事..."></textarea>
+                    <button type="button" class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()">
+                        <i class="ri-mic-line"></i>
+                        <span id="voiceBtnText">语音输入</span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">心情</label>
+                    <select class="form-select" id="journeyMood">
+                        <option value="开心">😊 开心</option>
+                        <option value="兴奋">🤩 兴奋</option>
+                        <option value="平静">😌 平静</option>
+                        <option value="悲伤">😢 悲伤</option>
+                        <option value="惊讶">😲 惊讶</option>
+                        <option value="思考">🤔 思考</option>
+                        <option value="感动">🥺 感动</option>
+                        <option value="期待">😍 期待</option>
+                        <option value="放松">😎 放松</option>
+                        <option value="疲惫">😴 疲惫</option>
+                        <option value="愤怒">😠 愤怒</option>
+                        <option value="恐惧">😨 恐惧</option>
+                        <option value="幸福">🥰 幸福</option>
+                        <option value="孤独">😔 孤独</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">心情感想</label>
+                    <textarea class="form-textarea" id="moodDetail" placeholder="此刻的心情是..."></textarea>
+                    <button type="button" class="voice-btn" id="moodVoiceBtn" onclick="toggleMoodVoiceInput()">
+                        <i class="ri-mic-line"></i>
+                        <span id="moodVoiceBtnText">语音输入</span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="isPublic" checked>
+                        公开此记录
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/journey.js"></script>
+</body>
+</html>

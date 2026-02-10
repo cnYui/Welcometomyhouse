@@ -1,0 +1,47 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# 环境变量（不要上传）
+.env
+
+# Markdown文件（除了README.md之外都不上传）
+*.md
+!README.md
+!README-*.md
+
+# 数据库（不要上传用户数据）
+backend/database/myhouse.db
+
+# 上传文件（不要上传）
+backend/uploads/*.jpg
+backend/uploads/*.png
+backend/uploads/*.mp3
+
+# 但保留默认背景图和商家图片
+!backend/uploads/default-bg.png
+!backend/uploads/merchant*.jpg
+!backend/uploads/merchant*.png
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+ENV/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>看见你的世界 - Welcome to my house</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <!-- 配置高德地图安全密钥 -->
+    <script type="text/javascript">
+        window._AMapSecurityConfig = {
+            securityJsCode: 'a096728c5e8eadaf7b4c2d88b2ea9f26',
+        }
+    </script>
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=eff8ab024dd806b392d1216eb0f7abdb&plugin=AMap.PlaceSearch"></script>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        body {
+            background-color: #EAE6D6;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100vw;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 80px 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 80px;
+            grid-template-rows: auto auto 1fr auto;
+            gap: 0;
+            padding-bottom: 60px;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 2 / 12;
+            height: 120px;
+            background-color: #FFD600;
+            border: 8px solid #000;
+            border-top: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            margin-top: 40px;
+            box-shadow: 15px 15px 0px #000;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            width: 60px;
+            height: 60px;
+            background: #000;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .page-title {
+            font-family: 'DelaGothicOne-Regular';
+            font-size: 48px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+        }
+
+        .user-pill {
+            background: #fff;
+            border: 4px solid #000;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-family: 'ZCOOLQingKeHuangYou-Regular';
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            grid-column: 2 / 12;
+            display: grid;
+            grid-template-columns: 350px 1fr 400px;
+            gap: 30px;
+            margin-top: 40px;
+            height: 800px;
+        }
+
+        /* Sidebar Left */
+        .sidebar-left {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            height: 100%;
+        }
+
+        .filter-box {
+            background-color: #9747FF;
+            border: 8px solid #000;
+            padding: 30px;
+            box-shadow: 12px 12px 0px #000;
+            color: #fff;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-title {
+            font-family: 'DelaGothicOne-Regular';
+            font-size: 32px;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #000;
+            padding-bottom: 10px;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .filter-option {
+            background: #fff;
+            color: #000;
+            border: 4px solid #000;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.1s;
+        }
+
+        .filter-option:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        .filter-option.active {
+            background: #FFD600;
+        }
+
+        /* Map Section */
+        .map-section {
+            background: #fff;
+            border: 8px solid #000;
+            box-shadow: 15px 15px 0px #000;
+            position: relative;
+        }
+
+        #world-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sidebar Right */
+        .sidebar-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .detail-card {
+            background: #fff;
+            border: 8px solid #000;
+            padding: 25px;
+            box-shadow: 10px 10px 0px #000;
+            flex-shrink: 0;
+        }
+
+        #rightPanelContent {
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .detail-title {
+            font-family: 'DelaGothicOne-Regular';
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #FF5C00;
+        }
+
+        .detail-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .journey-item {
+            background: #fff;
+            border: 6px solid #000;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 6px 6px 0px #FF66C4;
+            display: flex;
+            gap: 15px;
+        }
+
+        .journey-item.has-image {
+            padding: 0;
+            flex-direction: column;
+            box-shadow: 8px 8px 0px #00D26A;
+        }
+
+        .journey-item:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 9px 9px 0px #FF66C4;
+        }
+
+        .journey-item.has-image:hover {
+            box-shadow: 11px 11px 0px #00D26A;
+        }
+
+        .journey-image {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            border-bottom: 6px solid #000;
+        }
+
+        .journey-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .journey-content {
+            padding: 20px;
+        }
+
+        .journey-item:not(.has-image) .journey-content {
+            padding: 0;
+        }
+
+        .journey-user {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2B59FF;
+        }
+
+        .journey-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .journey-location {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .journey-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .common-location-item {
+            background: #00D26A;
+            border: 6px solid #000;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px #000;
+            transition: all 0.2s;
+        }
+
+        .common-location-item:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 9px 9px 0px #000;
+        }
+
+        .common-location-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .common-location-friends {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        /* Comment Section */
+        .comment-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 4px solid #000;
+        }
+
+        .comment-input {
+            width: 100%;
+            padding: 15px;
+            border: 4px solid #000;
+            font-size: 16px;
+            font-family: 'AlibabaPuHuiTi', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 400;
+            margin-bottom: 10px;
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+
+        .comment-btn {
+            padding: 10px 25px;
+            background: #00E676;
+            border: 4px solid #000;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        .comment-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .comment-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2B59FF;
+            position: relative;
+        }
+
+        .comment-delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            background: #ff4444;
+            border: 3px solid #000;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px #000;
+            transition: all 0.2s;
+        }
+
+        .comment-item:hover .comment-delete-btn {
+            display: flex;
+        }
+
+        .comment-delete-btn:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        .comment-delete-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        .comment-user {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2B59FF;
+        }
+
+        .comment-text {
+            font-size: 15px;
+            font-family: 'AlibabaPuHuiTi', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 400;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        .comment-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Merchant Card */
+        .merchant-card {
+            background: #fff;
+            border: 6px solid #000;
+            margin-bottom: 20px;
+            cursor: pointer;
+            box-shadow: 8px 8px 0px #FFD600;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+
+        .merchant-card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 11px 11px 0px #FFD600;
+        }
+
+        .merchant-image-container {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 6px solid #000;
+        }
+
+        .merchant-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .merchant-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #FFD600;
+            border: 4px solid #000;
+            padding: 8px 16px;
+            font-size: 24px;
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        .merchant-info {
+            padding: 20px;
+        }
+
+        .merchant-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #000;
+        }
+
+        .merchant-location {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .merchant-desc {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .merchant-priority {
+            font-size: 14px;
+            color: #FFD600;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="back-btn" onclick="navigateTo('/')">
+                    <i class="ri-arrow-left-line"></i>
+                </div>
+                <h1 class="page-title">看见你的世界</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-pill">
+                    <i class="ri-user-smile-line"></i>
+                    <span>旅行者</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Sidebar Left: Filters -->
+            <div class="sidebar-left">
+                <div class="filter-box">
+                    <div class="filter-title">筛选模式</div>
+                    <div class="filter-options">
+                        <div class="filter-option active" onclick="setFilterMode('all')">
+                            <span><i class="ri-global-line"></i> 随机漫游</span>
+                            <i class="ri-arrow-right-s-line"></i>
+                        </div>
+                        <div class="filter-option" onclick="setFilterMode('common')">
+                            <span><i class="ri-map-pin-line"></i> 共同地点</span>
+                            <i class="ri-arrow-right-s-line"></i>
+                        </div>
+                        <div class="filter-option" onclick="setFilterMode('promoted')">
+                            <span><i class="ri-star-line"></i> 推广地点</span>
+                            <i class="ri-arrow-right-s-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div class="map-section">
+                <div id="world-map"></div>
+            </div>
+
+            <!-- Sidebar Right: Journey List / Common Locations -->
+            <div class="sidebar-right">
+                <div class="detail-card">
+                    <div class="detail-title" id="rightPanelTitle">公开行程</div>
+                    <div id="rightPanelContent">
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="ri-loader-4-line"></i></div>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journey Detail Modal -->
+    <div class="modal" id="journeyModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-title" id="modalTitle">行程详情</div>
+            <div id="modalContent">
+                <!-- 动态填充 -->
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeJourneyModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/world.js"></script>
+</body>
+</html>
