@@ -1,47 +1,46 @@
-# Node.js
+# Node modules
 node_modules/
-npm-debug.log
-yarn-error.log
+src/backend/node_modules/
 
-# 环境变量（不要上传）
-.env
+# Database
+*.db
+*.db-journal
+src/backend/database/*.db
 
-# Markdown文件（除了README.md之外都不上传）
-*.md
-!README.md
-!README-*.md
+# Environment variables (keep .env for ModelScope deployment)
+.env.local
+.env.*.local
+# Note: .env and src/backend/.env are included for deployment
 
-# 数据库（不要上传用户数据）
-backend/database/myhouse.db
+# Logs
+logs/
+*.log
+npm-debug.log*
 
-# 上传文件（不要上传）
-backend/uploads/*.jpg
-backend/uploads/*.png
-backend/uploads/*.mp3
+# OS files
+.DS_Store
+Thumbs.db
 
-# 但保留默认背景图和商家图片
-!backend/uploads/default-bg.png
-!backend/uploads/merchant*.jpg
-!backend/uploads/merchant*.png
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
 
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
 .Python
 venv/
-ENV/
+env/
 
-# 编辑器
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# Uploads
+uploads/
+src/backend/uploads/
 
-# 系统
-.DS_Store
-Thumbs.db
-
-# 日志
-*.log
+# Temporary files
+tmp/
+temp/
+*.tmp

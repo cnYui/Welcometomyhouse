@@ -1,0 +1,46 @@
+{
+  "name": "welcome-to-my-house",
+  "version": "2.2.0",
+  "description": "Welcome to my house - 记录生活,活成电影",
+  "main": "src/backend/server.js",
+  "scripts": {
+    "start": "node src/backend/server.js",
+    "dev": "nodemon src/backend/server.js",
+    "test": "node tests/test-map.html",
+    "test:unit": "jest src/backend/services/*.test.js",
+    "test:property": "jest src/backend/services/*.property.test.js",
+    "test:integration": "jest tests/city-chatroom-integration.test.js",
+    "test:routes": "jest src/backend/routes/*.test.js",
+    "test:all": "jest",
+    "build": "echo 'No build step required'",
+    "db": "node scripts/db-tool.js",
+    "db:users": "node scripts/db-tool.js check users",
+    "db:tables": "node scripts/db-tool.js check tables",
+    "db:stats": "node scripts/db-tool.js stats",
+    "cleanup:scripts": "node scripts/cleanup-old-scripts.bat"
+  },
+  "keywords": [
+    "ai",
+    "journey",
+    "movie",
+    "map",
+    "travel",
+    "agent"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "directories": {
+    "doc": "docs",
+    "test": "tests",
+    "lib": "src"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "fast-check": "^4.5.3",
+    "jest": "^30.2.0",
+    "supertest": "^7.2.2"
+  }
+}
