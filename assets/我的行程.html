@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>我的行程 - New Brutalism & Pop Art UI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'AlibabaSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Regular.otf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Medium.otf');
+        }
+        @font-face {
+            font-family: 'DelaGothicOne-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/DelaGothicOne-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'ZCOOLKuaiLe-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/ZCOOLKuaiLe-Regular.ttf');
+        }
+
+        :root {
+            --border-width: 10px;
+            --border-color: #000000;
+            --primary-bg: #EAEAEA;
+            --accent-orange: #FF6637;
+            --accent-blue: #2B57F6;
+            --accent-pink: #FF68D1;
+            --accent-purple: #8B5CF6;
+            --accent-yellow: #FFD43B;
+            --accent-green: #00D26A;
+            --text-color: #000000;
+            --light-text: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 1920px;
+            min-height: 1080px;
+            background-color: var(--primary-bg);
+            font-family: 'AlibabaSans-Regular', sans-serif;
+            color: var(--text-color);
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            width: 1920px;
+            margin: 0 auto;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: auto auto 1fr auto;
+            gap: 0;
+            border: var(--border-width) solid var(--border-color);
+            background-color: #fff;
+            position: relative;
+        }
+
+        /* Utility Classes for Grid & Borders */
+        .box {
+            border-right: var(--border-width) solid var(--border-color);
+            border-bottom: var(--border-width) solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .box-no-right { border-right: none; }
+        .box-no-bottom { border-bottom: none; }
+
+        /* Header Section */
+        .header {
+            grid-column: span 12;
+            height: 120px;
+            background-color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            color: var(--light-text);
+        }
+
+        .header-title {
+            font-family: 'DelaGothicOne-Regular', cursive;
+            font-size: 64px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 6px 6px 0px var(--border-color);
+            -webkit-text-stroke: 3px var(--border-color);
+        }
+
+        .back-btn {
+            font-size: 32px;
+            width: 80px;
+            height: 80px;
+            background-color: var(--accent-yellow);
+            border: 6px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            box-shadow: 8px 8px 0px var(--border-color);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .back-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0px var(--border-color);
+        }
+
+        /* Calendar & Stats Area */
+        .calendar-section {
+            grid-column: span 4;
+            background-color: var(--light-text);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .section-title {
+            font-family: 'DelaGothicOne-Regular';
+            font-size: 36px;
+            margin-bottom: 20px;
+            display: inline-block;
+            background-color: var(--accent-purple);
+            color: #fff;
+            padding: 10px 20px;
+            border: 5px solid var(--border-color);
+            box-shadow: 8px 8px 0px var(--border-color);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            border: 4px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'AlibabaSans-Medium';
+            font-size: 20px;
+            position: relative;
+        }
+
+        .day.active {
+            background-color: var(--accent-orange);
+            color: #fff;
+        }
+
+        .day.starred::after {
+            content: '★';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            color: var(--accent-yellow);
+            font-size: 24px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .stats-box {
+            margin-top: 20px;
+            background-color: var(--accent-pink);
+            border: 6px solid var(--border-color);
+            padding: 20px;
+            box-shadow: 10px 10px 0px var(--border-color);
+        }
+
+        .stats-text {
+            font-family: 'ZCOOLKuaiLe-Regular';
+            font-size: 28px;
+            line-height: 1.5;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* Map & Itinerary Content */
+        .map-section {
+            grid-column: span 8;
+            background-color: #fff;
+            position: relative;
+            background-image: 
+                linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px),
+                linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        /* Stylized Map Line */
+        .map-path {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .path-line {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+            stroke-dasharray: 20, 10;
+        }
+
+        .itinerary-card {
+            background-color: #fff;
+            border: 8px solid var(--border-color);
+            padding: 0;
+            width: 100%;
+            display: flex;
+            box-shadow: 12px 12px 0px var(--border-color);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.2s;
+        }
+        
+        .itinerary-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 16px 16px 0px var(--border-color);
+        }
+
+        .card-icon-box {
+            width: 120px;
+            background-color: var(--accent-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 8px solid var(--border-color);
+            font-size: 50px;
+            color: var(--text-color);
+        }
+
+        .card-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-family: 'AlibabaSans-Medium';
+            font-size: 28px;
+            background: var(--accent-green);
+            padding: 5px 15px;
+            border: 4px solid var(--border-color);
+            display: inline-block;
+        }
+
+        .card-date {
+            font-family: 'AlibabaSans-Regular';
+            font-size: 20px;
+            background: #000;
+            color: #fff;
+            padding: 5px 10px;
+        }
+
+        .card-desc {
+            font-family: 'AlibabaSans-Regular';
+            font-size: 22px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+        
+        .card-tags {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tag {
+            font-size: 16px;
+            padding: 4px 12px;
+            border: 3px solid var(--border-color);
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .card-image {
+            width: 200px;
+            height: auto;
+            object-fit: cover;
+            border-left: 8px solid var(--border-color);
+            position: relative;
+        }
+        
+        .card-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 102, 55, 0.2); 
+            mix-blend-mode: multiply;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            grid-column: span 12;
+            height: 180px;
+            background-color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: var(--border-width) solid var(--border-color);
+            /* Checkerboard pattern for background */
+            background-image:
+              linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000),
+              linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+            background-color: var(--accent-green);
+            background-position: 0 0, 20px 20px;
+            background-size: 40px 40px;
+            position: relative;
+        }
+        
+        .upload-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--accent-green);
+            opacity: 0.8;
+        }
+
+        .upload-btn {
+            position: relative;
+            z-index: 2;
+            background-color: #fff;
+            color: #000;
+            font-family: 'DelaGothicOne-Regular';
+            font-size: 36px;
+            padding: 20px 80px;
+            border: 8px solid #000;
+            box-shadow: 15px 15px 0px #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.2s;
+        }
+
+        .upload-btn:hover {
+            transform: translate(-5px, -5px);
+            box-shadow: 20px 20px 0px #000;
+            background-color: var(--accent-yellow);
+        }
+
+        .upload-btn i {
+            font-size: 40px;
+        }
+
+        /* Decorative Elements */
+        .deco-sticker {
+            position: absolute;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .sticker-1 {
+            top: 150px;
+            right: 50px;
+            font-size: 80px;
+            color: var(--accent-orange);
+            transform: rotate(15deg);
+            text-shadow: 5px 5px 0 #000;
+            -webkit-text-stroke: 3px #000;
+        }
+        
+        .sticker-2 {
+            bottom: 250px;
+            left: 100px;
+            width: 100px;
+            height: 100px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            border: 6px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 40px;
+            box-shadow: 8px 8px 0 #000;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header box">
+            <div class="back-btn"><i class="ri-arrow-left-line"></i></div>
+            <h1 class="header-title">My Journey</h1>
+            <div class="back-btn" style="background-color: var(--accent-pink);"><i class="ri-user-smile-line"></i></div>
+        </header>
+
+        <!-- Sidebar / Calendar -->
+        <aside class="calendar-section box box-no-right">
+            <div class="section-title">CALENDAR</div>
+            <div style="font-family: 'AlibabaSans-Medium'; font-size: 24px; margin-bottom: 10px; border-bottom: 4px solid #000; padding-bottom: 5px;">October 2023</div>
+            
+            <div class="calendar-grid">
+                <div class="day">1</div><div class="day">2</div><div class="day starred">3</div>
+                <div class="day">4</div><div class="day active starred">5</div><div class="day">6</div>
+                <div class="day">7</div><div class="day">8</div><div class="day">9</div>
+                <div class="day">10</div><div class="day">11</div><div class="day starred">12</div>
+                <div class="day">13</div><div class="day">14</div><div class="day">15</div>
+                <div class="day">16</div><div class="day active">17</div><div class="day">18</div>
+                <div class="day">19</div><div class="day">20</div><div class="day">21</div>
+                <div class="day">22</div><div class="day">23</div><div class="day starred">24</div>
+                <div class="day">25</div><div class="day">26</div><div class="day">27</div>
+                <div class="day">28</div><div class="day">29</div><div class="day">30</div>
+                <div class="day">31</div>
+            </div>
+
+            <div class="stats-box">
+                <p class="stats-text">
+                    <i class="ri-map-pin-line"></i> 足迹点亮: 12 城<br>
+                    <i class="ri-camera-lens-line"></i> 照片记录: 845 张<br>
+                    <i class="ri-footprint-line"></i> 里程累计: 3280 KM
+                </p>
+            </div>
+            
+            <!-- Graphic Element -->
+            <div style="margin-top: auto; height: 150px; background: var(--accent-blue); border: 6px solid #000; position: relative; overflow: hidden;">
+                 <div style="position: absolute; width: 200%; height: 200%; background: repeating-linear-gradient(45deg, #fff, #fff 10px, transparent 10px, transparent 20px); opacity: 0.2;"></div>
+                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'DelaGothicOne-Regular'; font-size: 40px; color: #fff; text-shadow: 4px 4px 0 #000;">TRAVEL</div>
+            </div>
+        </aside>
+
+        <!-- Main Content / Map Itinerary -->
+        <main class="map-section box box-no-right">
+            <!-- SVG Path Line Background -->
+            <svg class="map-path">
+                <path class="path-line" d="M 200 150 Q 400 50 600 200 T 1000 300 T 1400 200" />
+            </svg>
+
+            <!-- Itinerary Item 1 -->
+            <div class="itinerary-card" style="transform: rotate(-1deg); margin-left: 50px;">
+                <div class="card-icon-box" style="background-color: var(--accent-orange);">
+                    <i class="ri-plane-fill"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-title">TOKYO, JP</div>
+                        <div class="card-date">2023.10.05</div>
+                    </div>
+                    <div class="card-desc">
+                        终于打卡了涩谷的十字路口！人潮涌动的感觉太不可思议了。吃了超好吃的拉面，虽然排队两小时，但值得！
+                    </div>
+                    <div class="card-tags">
+                        <span class="tag" style="background: var(--accent-pink);">#CityWalk</span>
+                        <span class="tag" style="background: var(--accent-blue); color: #fff;">#Foodie</span>
+                    </div>
+                </div>
+                <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?q=80&w=1994&auto=format&fit=crop" class="card-image" alt="Tokyo">
+            </div>
+
+            <!-- Itinerary Item 2 -->
+            <div class="itinerary-card" style="transform: rotate(1deg); align-self: flex-end; width: 90%; margin-right: 20px;">
+                <div class="card-icon-box" style="background-color: var(--accent-purple); color: #fff;">
+                    <i class="ri-camera-3-fill"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-title" style="background-color: var(--accent-yellow);">KYOTO, JP</div>
+                        <div class="card-date">2023.10.08</div>
+                    </div>
+                    <div class="card-desc">
+                        伏见稻荷大社的千本鸟居，橙色风暴！清晨去果然是对的，避开了人群，拍到了超棒的光影。
+                    </div>
+                     <div class="card-tags">
+                        <span class="tag" style="background: var(--accent-green);">#Culture</span>
+                        <span class="tag" style="background: var(--accent-orange);">#Photography</span>
+                    </div>
+                </div>
+                <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=2070&auto=format&fit=crop" class="card-image" alt="Kyoto">
+            </div>
+
+             <!-- Itinerary Item 3 -->
+             <div class="itinerary-card" style="transform: rotate(-0.5deg); margin-left: 100px; width: 85%;">
+                <div class="card-icon-box" style="background-color: var(--accent-blue); color: #fff;">
+                    <i class="ri-music-fill"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-title" style="background-color: var(--accent-pink);">OSAKA, JP</div>
+                        <div class="card-date">2023.10.12</div>
+                    </div>
+                    <div class="card-desc">
+                        道顿堀的霓虹灯简直是赛博朋克现实版。章鱼烧真的太烫了哈哈。晚上在街头听了live house，气氛绝佳。
+                    </div>
+                    <div class="card-tags">
+                        <span class="tag" style="background: var(--accent-yellow);">#NightLife</span>
+                        <span class="tag" style="background: #fff;">#Music</span>
+                    </div>
+                </div>
+                <img src="https://images.unsplash.com/photo-1590559899731-a3828395a22c?q=80&w=2070&auto=format&fit=crop" class="card-image" alt="Osaka">
+            </div>
+
+            <i class="ri-shining-fill deco-sticker sticker-1"></i>
+            <div class="deco-sticker sticker-2">
+                <i class="ri-emotion-laugh-line"></i>
+            </div>
+
+        </main>
+
+        <!-- Footer / Upload Action -->
+        <footer class="upload-section box box-no-bottom">
+            <button class="upload-btn">
+                <i class="ri-add-circle-line"></i>
+                UPLOAD RECORD
+            </button>
+        </footer>
+    </div>
+</body>
+</html>

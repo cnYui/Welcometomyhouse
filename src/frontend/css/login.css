@@ -1,0 +1,330 @@
+/* Login Page - Neo-Brutalism Style */
+
+.login-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #FFE600 0%, #FF5A5F 50%, #2D5BFF 100%);
+}
+
+/* 背景棋盘格 */
+.checkerboard-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(0,0,0,0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.05) 75%);
+    background-size: 40px 40px;
+    background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+    opacity: 0.3;
+    z-index: 0;
+}
+
+/* Logo区域 */
+.logo-section {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 1;
+}
+
+.logo-text {
+    font-family: 'DelaGothicOne', sans-serif;
+    font-size: 48px;
+    line-height: 1.2;
+    color: #000;
+    text-shadow: 4px 4px 0 #FFE600;
+    margin-bottom: 10px;
+}
+
+.logo-subtitle {
+    font-size: 20px;
+    font-weight: 600;
+    color: #000;
+    letter-spacing: 2px;
+}
+
+.deco-sticker {
+    position: absolute;
+    top: -20px;
+    right: -60px;
+    background: #FF4081;
+    color: #fff;
+    padding: 8px 16px;
+    border: 4px solid #000;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    transform: rotate(15deg);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+}
+
+/* 认证盒子 */
+.auth-box {
+    position: relative;
+    width: 500px;
+    background: #fff;
+    border: 10px solid #000;
+    box-shadow: 15px 15px 0 rgba(0,0,0,0.3);
+    padding: 0;
+    z-index: 2;
+    margin-top: 100px;
+}
+
+/* Tab切换 */
+.auth-tabs {
+    display: flex;
+    border-bottom: 6px solid #000;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 20px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #F2F0E9;
+    border-right: 6px solid #000;
+    transition: all 0.3s;
+    user-select: none;
+}
+
+.auth-tab:last-child {
+    border-right: none;
+}
+
+.auth-tab:hover {
+    background: #FFE600;
+    transform: translateY(-2px);
+}
+
+.auth-tab.active {
+    background: #2D5BFF;
+    color: #fff;
+}
+
+.auth-tab i {
+    margin-right: 8px;
+}
+
+/* 表单 */
+.auth-form {
+    display: none;
+    padding: 40px;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.form-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: #000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-title i {
+    font-size: 32px;
+    color: #2D5BFF;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-label {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-label i {
+    color: #FF5A5F;
+}
+
+.form-input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 16px;
+    border: 6px solid #000;
+    background: #F2F0E9;
+    font-family: 'AlibabaPuHuiTi', sans-serif;
+    transition: all 0.3s;
+    outline: none;
+}
+
+.form-input:focus {
+    background: #FFE600;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.2);
+    transform: translateY(-2px);
+}
+
+.form-input::placeholder {
+    color: #999;
+}
+
+.form-hint {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+    padding-left: 5px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 18px;
+    font-size: 20px;
+    font-weight: bold;
+    background: #FF5A5F;
+    color: #fff;
+    border: 6px solid #000;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'AlibabaPuHuiTi', sans-serif;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.submit-btn:hover {
+    background: #2D5BFF;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.3);
+    transform: translate(-2px, -2px);
+}
+
+.submit-btn:active {
+    transform: translate(0, 0);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+}
+
+.form-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #666;
+}
+
+.link-text {
+    color: #2D5BFF;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.link-text:hover {
+    color: #FF5A5F;
+}
+
+/* 装饰元素 */
+.deco-circle {
+    position: absolute;
+    border: 8px solid #000;
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.circle-1 {
+    width: 150px;
+    height: 150px;
+    background: #00E676;
+    top: 15%;
+    left: 10%;
+    animation: float 6s ease-in-out infinite;
+}
+
+.circle-2 {
+    width: 100px;
+    height: 100px;
+    background: #9C27B0;
+    bottom: 20%;
+    right: 15%;
+    animation: float 8s ease-in-out infinite reverse;
+}
+
+.deco-square {
+    position: absolute;
+    border: 8px solid #000;
+    z-index: 1;
+}
+
+.square-1 {
+    width: 120px;
+    height: 120px;
+    background: #FFE600;
+    top: 60%;
+    left: 8%;
+    transform: rotate(15deg);
+    animation: rotate 10s linear infinite;
+}
+
+.square-2 {
+    width: 80px;
+    height: 80px;
+    background: #FF4081;
+    top: 10%;
+    right: 12%;
+    transform: rotate(-20deg);
+    animation: rotate 12s linear infinite reverse;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-30px) rotate(10deg);
+    }
+}
+
+@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .auth-box {
+        width: 90%;
+        margin: 20px;
+    }
+    
+    .logo-section {
+        top: 40px;
+    }
+    
+    .logo-text {
+        font-size: 32px;
+    }
+    
+    .deco-circle,
+    .deco-square {
+        display: none;
+    }
+}

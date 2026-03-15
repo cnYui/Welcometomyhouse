@@ -1,0 +1,173 @@
+/* ============================================
+   RESPONSIVE LAYOUT - MOBILE ADAPTATION
+   ============================================ */
+
+/* Breakpoints:
+   - Mobile: < 768px
+   - Tablet: 768px - 1024px
+   - Desktop: > 1024px
+*/
+
+/* ============================================
+   MOBILE STYLES (< 768px)
+   ============================================ */
+
+@media screen and (max-width: 767px) {
+    /* Reset viewport width */
+    body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        min-width: 100%;
+        padding: 0;
+        border-width: 4px;
+    }
+
+    /* Header Adjustments */
+    .header {
+        flex-direction: column;
+        height: auto !important;
+        padding: 15px !important;
+        gap: 10px;
+    }
+
+    .logo-area {
+        width: 100% !important;
+        height: 80px !important;
+        border-right: none !important;
+        border-bottom: 4px solid #000;
+    }
+
+    .logo-text {
+        font-size: 20px !important;
+    }
+
+    .nav {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .nav-item {
+        flex: 1 1 45%;
+        min-width: 45%;
+        font-size: 14px !important;
+        padding: 15px 10px;
+        border-right: 4px solid #000;
+        border-bottom: 4px solid #000;
+    }
+
+    .nav-item:nth-child(2n) {
+        border-right: none;
+    }
+
+    /* Toast Notifications */
+    .toast {
+        right: 10px;
+        top: 80px;
+        padding: 15px 20px;
+        font-size: 14px;
+        border-width: 4px;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    /* Loading Overlay */
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border-width: 5px;
+    }
+
+    .loading-text {
+        font-size: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 12px 25px;
+        font-size: 16px;
+        border-width: 4px;
+        box-shadow: 4px 4px 0px #000;
+    }
+
+    .btn:active {
+        box-shadow: 2px 2px 0px #000;
+    }
+
+    /* Back Button */
+    .back-btn {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 24px !important;
+        border-width: 4px !important;
+        box-shadow: 4px 4px 0px #000 !important;
+    }
+
+    .back-btn:active {
+        box-shadow: 2px 2px 0px #000 !important;
+    }
+
+    /* Form Elements */
+    .form-input, .form-textarea, .form-select {
+        padding: 12px;
+        font-size: 14px;
+        border-width: 3px;
+    }
+
+    .form-label {
+        font-size: 16px;
+    }
+
+    /* Modal */
+    .modal-content {
+        width: 95% !important;
+        max-width: 95% !important;
+        padding: 20px !important;
+        border-width: 6px !important;
+        box-shadow: 10px 10px 0px #000 !important;
+    }
+
+    .modal-title {
+        font-size: 24px !important;
+        padding: 10px !important;
+        border-width: 4px !important;
+    }
+}
+
+/* ============================================
+   TABLET STYLES (768px - 1024px)
+   ============================================ */
+
+@media screen and (min-width: 768px) and (max-width: 1024px) {
+    .container {
+        border-width: 6px;
+    }
+
+    .logo-area {
+        width: 300px;
+    }
+
+    .logo-text {
+        font-size: 24px;
+    }
+
+    .nav-item {
+        font-size: 18px;
+    }
+
+    .toast {
+        right: 20px;
+        padding: 15px 25px;
+        font-size: 16px;
+    }
+}
+
+/* ============================================
+   DESKTOP STYLES (> 1024px)
+   ============================================ */
+
+@media screen and (min-width: 1025px) {
+    /* Default desktop styles - no changes needed */
+}

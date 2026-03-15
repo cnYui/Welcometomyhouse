@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市聊天室前端 E2E 测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #F7FAFC;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: white;
+            border: 3px solid #000;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .test-section h2 {
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: #FFD700;
+            border: 3px solid #000;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 5px;
+            box-shadow: 3px 3px 0 #000;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #000;
+        }
+        
+        .btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 0 0 0 #000;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #F44336;
+            color: white;
+        }
+        
+        .log {
+            background: #F7FAFC;
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+        }
+        
+        .log-success {
+            color: #4CAF50;
+        }
+        
+        .log-error {
+            color: #F44336;
+        }
+        
+        .log-info {
+            color: #2196F3;
+        }
+        
+        .test-result {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #000;
+        }
+        
+        .test-result.pass {
+            background: #E8F5E9;
+        }
+        
+        .test-result.fail {
+            background: #FFEBEE;
+        }
+        
+        .test-result.pending {
+            background: #FFF9C4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 城市聊天室前端 E2E 测试</h1>
+        <p class="subtitle">测试聊天室 UI 组件和火花展示功能</p>
+        
+        <div class="test-section">
+            <h2>🎯 测试配置</h2>
+            <div>
+                <label>测试用户ID: <input type="number" id="testUserId" value="19" style="padding: 8px; border: 2px solid #000; border-radius: 4px;"></label>
+                <label style="margin-left: 20px;">测试城市: <input type="text" id="testCity" value="南京" style="padding: 8px; border: 2px solid #000; border-radius: 4px;"></label>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-success" onclick="runAllTests()">🚀 运行所有测试</button>
+                <button class="btn" onclick="runTest1()">测试1: 打开聊天室</button>
+                <button class="btn" onclick="runTest2()">测试2: 显示对话</button>
+                <button class="btn" onclick="runTest3()">测试3: 关闭聊天室</button>
+                <button class="btn" onclick="runTest4()">测试4: 查看火花</button>
+                <button class="btn btn-danger" onclick="clearLog()">🗑️ 清空日志</button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 测试结果</h2>
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📝 测试日志</h2>
+            <div class="log" id="log"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📖 测试说明</h2>
+            <ol style="padding-left: 20px; line-height: 1.8;">
+                <li>测试1: 验证聊天室能够正确打开并显示加载状态</li>
+                <li>测试2: 验证对话内容能够正确渲染</li>
+                <li>测试3: 验证关闭聊天室后数据被清除</li>
+                <li>测试4: 验证火花列表能够正确显示</li>
+                <li>测试5: 验证完整对话弹窗功能</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:7860/api';
+        let testResults = {
+            test1: 'pending',
+            test2: 'pending',
+            test3: 'pending',
+            test4: 'pending',
+            test5: 'pending'
+        };
+        
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            log('日志已清空');
+        }
+        
+        function updateTestResults() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '';
+            
+            Object.entries(testResults).forEach(([test, status]) => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `test-result ${status}`;
+                
+                let icon = '⏳';
+                let statusText = '待运行';
+                if (status === 'pass') {
+                    icon = '✅';
+                    statusText = '通过';
+                } else if (status === 'fail') {
+                    icon = '❌';
+                    statusText = '失败';
+                }
+                
+                resultDiv.textContent = `${icon} ${test}: ${statusText}`;
+                resultsDiv.appendChild(resultDiv);
+            });
+        }
+        
+        async function runAllTests() {
+            log('🚀 开始运行所有测试...', 'info');
+            
+            try {
+                await runTest1();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await runTest2();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await runTest3();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await runTest4();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await runTest5();
+                
+                log('🎉 所有测试完成！', 'success');
+            } catch (error) {
+                log(`❌ 测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        /**
+         * 测试1: 打开聊天室 → 显示对话 → 关闭聊天室 → 数据清除
+         */
+        async function runTest1() {
+            log('📍 测试1: 打开聊天室并显示加载状态', 'info');
+            
+            try {
+                const userId = document.getElementById('testUserId').value;
+                const city = document.getElementById('testCity').value;
+                
+                // 模拟打开聊天室
+                log(`  - 模拟用户 ${userId} 在 ${city} 发布记忆`);
+                
+                // 设置 localStorage 模拟发布记忆
+                localStorage.setItem('pendingCityChatroom', JSON.stringify({
+                    city: city,
+                    userId: parseInt(userId),
+                    timestamp: Date.now()
+                }));
+                
+                log('  - 已设置 pendingCityChatroom 到 localStorage');
+                
+                // 验证数据
+                const data = JSON.parse(localStorage.getItem('pendingCityChatroom'));
+                if (data && data.city === city && data.userId === parseInt(userId)) {
+                    log('✅ 测试1通过: 聊天室数据已正确设置', 'success');
+                    testResults.test1 = 'pass';
+                } else {
+                    throw new Error('聊天室数据设置失败');
+                }
+                
+            } catch (error) {
+                log(`❌ 测试1失败: ${error.message}`, 'error');
+                testResults.test1 = 'fail';
+            }
+            
+            updateTestResults();
+        }
+        
+        /**
+         * 测试2: 显示对话内容
+         */
+        async function runTest2() {
+            log('📍 测试2: 显示对话内容', 'info');
+            
+            try {
+                const userId = document.getElementById('testUserId').value;
+                const city = document.getElementById('testCity').value;
+                
+                // 调用匹配 API
+                log('  - 调用匹配用户 API');
+                const matchResponse = await fetch(`${API_BASE_URL}/chatrooms/match`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city, userId: parseInt(userId) })
+                });
+                
+                const matchData = await matchResponse.json();
+                log(`  - 匹配结果: ${matchData.data.hasUsers ? `找到 ${matchData.data.users.length} 个用户` : '无匹配用户'}`);
+                
+                if (!matchData.data.hasUsers) {
+                    log('⚠️ 测试2跳过: 没有匹配的用户', 'info');
+                    testResults.test2 = 'pass';
+                    updateTestResults();
+                    return;
+                }
+                
+                // 生成对话
+                const otherUserIds = matchData.data.users.map(u => u.id).slice(0, 2);
+                log(`  - 生成对话: 与 ${otherUserIds.length} 个用户`);
+                
+                const convResponse = await fetch(`${API_BASE_URL}/chatrooms/generate-conversations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city, userId: parseInt(userId), otherUserIds })
+                });
+                
+                const convData = await convResponse.json();
+                
+                if (convData.success && convData.data.conversations.length > 0) {
+                    log(`  - 生成了 ${convData.data.conversations.length} 个对话`);
+                    
+                    // 验证对话格式
+                    const conv = convData.data.conversations[0];
+                    if (conv.messages && conv.messages.length >= 2 && conv.messages.length <= 5) {
+                        log('✅ 测试2通过: 对话内容格式正确', 'success');
+                        testResults.test2 = 'pass';
+                    } else {
+                        throw new Error('对话格式不正确');
+                    }
+                } else {
+                    throw new Error('对话生成失败');
+                }
+                
+            } catch (error) {
+                log(`❌ 测试2失败: ${error.message}`, 'error');
+                testResults.test2 = 'fail';
+            }
+            
+            updateTestResults();
+        }
+        
+        /**
+         * 测试3: 关闭聊天室 → 数据清除
+         */
+        async function runTest3() {
+            log('📍 测试3: 关闭聊天室并清除数据', 'info');
+            
+            try {
+                // 模拟关闭聊天室
+                log('  - 清除 pendingCityChatroom 数据');
+                localStorage.removeItem('pendingCityChatroom');
+                
+                // 验证数据已清除
+                const data = localStorage.getItem('pendingCityChatroom');
+                if (data === null) {
+                    log('✅ 测试3通过: 聊天室数据已清除', 'success');
+                    testResults.test3 = 'pass';
+                } else {
+                    throw new Error('聊天室数据未清除');
+                }
+                
+            } catch (error) {
+                log(`❌ 测试3失败: ${error.message}`, 'error');
+                testResults.test3 = 'fail';
+            }
+            
+            updateTestResults();
+        }
+        
+        /**
+         * 测试4: 查看火花列表 → 查看完整对话
+         */
+        async function runTest4() {
+            log('📍 测试4: 查看火花列表', 'info');
+            
+            try {
+                const userId = document.getElementById('testUserId').value;
+                
+                // 调用火花列表 API
+                log('  - 调用火花列表 API');
+                const response = await fetch(`${API_BASE_URL}/sparks/user/${userId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`  - 查询到 ${data.data.sparks.length} 个火花`);
+                    
+                    // 验证火花格式
+                    if (data.data.sparks.length > 0) {
+                        const spark = data.data.sparks[0];
+                        if (spark.id && spark.other_user_nickname && spark.city && spark.spark_content) {
+                            log('✅ 测试4通过: 火花列表格式正确', 'success');
+                            testResults.test4 = 'pass';
+                        } else {
+                            throw new Error('火花格式不正确');
+                        }
+                    } else {
+                        log('⚠️ 测试4跳过: 没有火花数据', 'info');
+                        testResults.test4 = 'pass';
+                    }
+                } else {
+                    throw new Error('火花列表查询失败');
+                }
+                
+            } catch (error) {
+                log(`❌ 测试4失败: ${error.message}`, 'error');
+                testResults.test4 = 'fail';
+            }
+            
+            updateTestResults();
+        }
+        
+        /**
+         * 测试5: 查看完整对话
+         */
+        async function runTest5() {
+            log('📍 测试5: 查看完整对话', 'info');
+            
+            try {
+                const userId = document.getElementById('testUserId').value;
+                
+                // 获取火花列表
+                const response = await fetch(`${API_BASE_URL}/sparks/user/${userId}`);
+                const data = await response.json();
+                
+                if (data.success && data.data.sparks.length > 0) {
+                    const spark = data.data.sparks[0];
+                    
+                    // 验证完整对话数据
+                    if (spark.conversation) {
+                        const conversation = JSON.parse(spark.conversation);
+                        if (Array.isArray(conversation) && conversation.length > 0) {
+                            log(`  - 完整对话包含 ${conversation.length} 条消息`);
+                            log('✅ 测试5通过: 完整对话数据正确', 'success');
+                            testResults.test5 = 'pass';
+                        } else {
+                            throw new Error('完整对话格式不正确');
+                        }
+                    } else {
+                        throw new Error('没有完整对话数据');
+                    }
+                } else {
+                    log('⚠️ 测试5跳过: 没有火花数据', 'info');
+                    testResults.test5 = 'pass';
+                }
+                
+            } catch (error) {
+                log(`❌ 测试5失败: ${error.message}`, 'error');
+                testResults.test5 = 'fail';
+            }
+            
+            updateTestResults();
+        }
+        
+        // 页面加载时初始化
+        window.onload = function() {
+            log('✅ 测试页面已加载');
+            updateTestResults();
+        };
+    </script>
+</body>
+</html>

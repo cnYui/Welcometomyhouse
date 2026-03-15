@@ -1,0 +1,88 @@
+═══════════════════════════════════════════════════════════════
+  Welcome to my house - Docker 快速部署命令参考
+═══════════════════════════════════════════════════════════════
+
+【步骤 1】传输镜像文件到服务器
+─────────────────────────────────────────────────────────────
+scp welcome-to-my-house.tar user@服务器IP:/home/user/
+
+
+【步骤 2】在服务器上导入镜像
+─────────────────────────────────────────────────────────────
+docker load -i welcome-to-my-house.tar
+
+
+【步骤 3】运行容器（简单模式）
+─────────────────────────────────────────────────────────────
+mkdir -p ~/welcome-data/uploads ~/welcome-data/database
+
+docker run -d \
+  --name welcome-to-my-house \
+  --restart unless-stopped \
+  -p 61150:3001 \
+  -v ~/welcome-data/uploads:/app/backend/uploads \
+  -v ~/welcome-data/database:/app/backend/database \
+  welcome-to-my-house:latest
+
+
+【步骤 4】查看运行状态
+─────────────────────────────────────────────────────────────
+docker ps | grep welcome-to-my-house
+docker logs -f welcome-to-my-house
+
+
+【步骤 5】访问应用
+─────────────────────────────────────────────────────────────
+浏览器打开: http://服务器IP:61150
+
+
+═══════════════════════════════════════════════════════════════
+  常用管理命令
+═══════════════════════════════════════════════════════════════
+
+# 停止容器
+docker stop welcome-to-my-house
+
+# 启动容器
+docker start welcome-to-my-house
+
+# 重启容器
+docker restart welcome-to-my-house
+
+# 查看日志
+docker logs -f welcome-to-my-house
+
+# 进入容器
+docker exec -it welcome-to-my-house sh
+
+# 删除容器
+docker rm -f welcome-to-my-house
+
+
+═══════════════════════════════════════════════════════════════
+  防火墙配置（如果无法访问）
+═══════════════════════════════════════════════════════════════
+
+# Ubuntu/Debian
+sudo ufw allow 61150/tcp
+sudo ufw reload
+
+# CentOS/RHEL
+sudo firewall-cmd --permanent --add-port=61150/tcp
+sudo firewall-cmd --reload
+
+
+═══════════════════════════════════════════════════════════════
+  备份数据
+═══════════════════════════════════════════════════════════════
+
+# 备份数据库
+cp ~/welcome-data/database/myhouse.db ~/myhouse-backup.db
+
+# 备份上传文件
+tar -czf uploads-backup.tar.gz ~/welcome-data/uploads/
+
+
+═══════════════════════════════════════════════════════════════
+详细文档请查看 DEPLOYMENT.md
+═══════════════════════════════════════════════════════════════

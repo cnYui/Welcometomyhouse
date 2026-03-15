@@ -1,0 +1,272 @@
+/* ============================================
+   JOURNEY PAGE RESPONSIVE STYLES
+   ============================================ */
+
+/* MOBILE STYLES (< 768px) */
+@media screen and (max-width: 767px) {
+    .container {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        padding: 0;
+        border-width: 4px;
+    }
+
+    /* Header */
+    .header {
+        padding: 15px 20px;
+        border-bottom: 4px solid #000;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .header-title {
+        font-size: 28px;
+        text-shadow: 3px 3px 0px #000;
+        -webkit-text-stroke: 2px #000;
+        order: 2;
+        width: 100%;
+        text-align: center;
+    }
+
+    .back-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+        border-width: 4px;
+        box-shadow: 4px 4px 0px #000;
+        order: 1;
+    }
+
+    .back-btn:nth-of-type(2) {
+        order: 3;
+    }
+
+    /* Calendar Section */
+    .calendar-section {
+        border-right: none;
+        border-bottom: 4px solid #000;
+        padding: 20px;
+        max-height: none;
+        overflow-y: visible;
+    }
+
+    .section-title {
+        font-size: 20px;
+        padding: 8px 15px;
+        border-width: 4px;
+        box-shadow: 4px 4px 0px #000;
+    }
+
+    .calendar-grid {
+        gap: 5px;
+        margin-bottom: 20px;
+    }
+
+    .day {
+        border-width: 3px;
+        font-size: 14px;
+    }
+
+    .day.starred::after {
+        font-size: 12px;
+    }
+
+    #currentMonth {
+        font-size: 16px;
+    }
+
+    /* Journey List */
+    .journey-list {
+        max-height: none;
+    }
+
+    .journey-card {
+        border-width: 4px;
+        padding: 15px;
+        margin-bottom: 12px;
+        box-shadow: 6px 6px 0px #000;
+    }
+
+    .journey-card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 8px 8px 0px #000;
+    }
+
+    .journey-title {
+        font-size: 18px;
+    }
+
+    .journey-location {
+        font-size: 14px;
+    }
+
+    .journey-time {
+        font-size: 12px;
+    }
+
+    .delete-btn {
+        width: 28px;
+        height: 28px;
+        border-width: 2px;
+        font-size: 14px;
+        box-shadow: 3px 3px 0px #000;
+    }
+
+    /* Map Section */
+    .map-section {
+        padding: 20px;
+        min-height: 400px;
+    }
+
+    #map-container {
+        border-width: 4px;
+        box-shadow: 6px 6px 0px #000;
+        min-height: 350px;
+    }
+
+    /* Upload Section */
+    .upload-section {
+        padding: 20px;
+        border-top: 4px solid #000;
+    }
+
+    .upload-btn {
+        font-size: 20px;
+        padding: 15px 30px;
+        border-width: 6px;
+        box-shadow: 8px 8px 0px #000;
+        gap: 10px;
+    }
+
+    .upload-btn:active {
+        transform: translate(4px, 4px);
+        box-shadow: 4px 4px 0px #000;
+    }
+
+    /* Modal */
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+        border-width: 6px;
+        box-shadow: 10px 10px 0px #000;
+    }
+
+    .modal-title {
+        font-size: 24px;
+        padding: 12px;
+        border-width: 4px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 16px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+        padding: 12px;
+        font-size: 14px;
+        border-width: 3px;
+    }
+
+    .form-textarea {
+        min-height: 80px;
+    }
+
+    .image-preview {
+        border-width: 4px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px 30px;
+        font-size: 18px;
+        border-width: 4px;
+        box-shadow: 4px 4px 0px #000;
+    }
+
+    .btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000;
+    }
+
+    .voice-btn {
+        padding: 8px 15px;
+        border-width: 3px;
+        font-size: 14px;
+    }
+
+    #locationResults {
+        border-width: 3px;
+        max-height: 200px;
+    }
+}
+
+/* TABLET STYLES (768px - 1024px) */
+@media screen and (min-width: 768px) and (max-width: 1024px) {
+    .container {
+        padding: 20px;
+        grid-template-columns: minmax(250px, 350px) 1fr;
+        grid-template-rows: 100px 1fr 150px;
+        border-width: 6px;
+    }
+
+    .header {
+        padding: 0 30px;
+    }
+
+    .header-title {
+        font-size: 36px;
+    }
+
+    .back-btn {
+        width: 70px;
+        height: 70px;
+        font-size: 28px;
+    }
+
+    .calendar-section {
+        padding: 30px;
+        max-height: calc(100vh - 280px);
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+
+    .map-section {
+        padding: 30px;
+    }
+
+    .upload-btn {
+        font-size: 28px;
+        padding: 18px 50px;
+    }
+}
+
+/* LANDSCAPE MOBILE (max-height: 500px) */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .calendar-section {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .map-section {
+        min-height: 300px;
+    }
+
+    .modal-content {
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+}

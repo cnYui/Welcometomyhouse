@@ -138,3 +138,34 @@ body {
 .hidden {
     display: none !important;
 }
+
+/* Responsive Utilities */
+.mobile-only {
+    display: none;
+}
+
+.desktop-only {
+    display: block;
+}
+
+@media screen and (max-width: 767px) {
+    .mobile-only {
+        display: block;
+    }
+    
+    .desktop-only {
+        display: none;
+    }
+    
+    .mobile-hide {
+        display: none !important;
+    }
+}
+
+/* Touch-friendly tap targets */
+@media (hover: none) and (pointer: coarse) {
+    button, .btn, .nav-item, [onclick] {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}

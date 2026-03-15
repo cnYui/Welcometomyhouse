@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>登录 - Welcome to my house</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <!-- 背景装饰 -->
+        <div class="checkerboard-bg"></div>
+        
+        <!-- Logo区域 -->
+        <div class="logo-section">
+            <div class="logo-text">WELCOME TO<br>MY HOUSE</div>
+            <div class="logo-subtitle">欢迎来到,我的主场</div>
+            <div class="deco-sticker">NEW!</div>
+        </div>
+
+        <!-- 登录/注册表单 -->
+        <div class="auth-box">
+            <!-- 统一登录表单 -->
+            <form id="loginForm" class="auth-form active">
+                <div class="form-title">
+                    <i class="ri-user-line"></i> 输入你的名字
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="ri-user-3-line"></i> 用户名
+                    </label>
+                    <input 
+                        type="text" 
+                        name="username" 
+                        class="form-input" 
+                        placeholder="输入你的用户名"
+                        required
+                        autocomplete="username"
+                        minlength="2"
+                        maxlength="20"
+                    >
+                    <div class="form-hint">2-20个字符，首次输入自动创建账号</div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="ri-login-circle-line"></i> 进入 ENTER
+                </button>
+
+                <div class="form-footer">
+                    输入用户名即可登录，新用户自动注册
+                </div>
+            </form>
+        </div>
+
+        <!-- 装饰元素 -->
+        <div class="deco-circle circle-1"></div>
+        <div class="deco-circle circle-2"></div>
+        <div class="deco-square square-1"></div>
+        <div class="deco-square square-2"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

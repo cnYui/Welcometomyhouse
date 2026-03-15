@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Memory - Welcome to my house</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📸</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        body {
+            background-color: #FFD93D;
+            background-image:
+                linear-gradient(45deg, #000 25%, transparent 25%),
+                linear-gradient(-45deg, #000 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #000 75%),
+                linear-gradient(-45deg, transparent 75%, #000 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+            position: relative;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #FFD93D;
+            opacity: 0.92;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100vw;
+            min-height: 100vh;
+            padding: 60px;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: auto auto 1fr;
+            gap: 0;
+            border: 8px solid #000;
+            background: #fff;
+            margin: 0;
+            box-sizing: border-box;
+            min-height: 900px;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            background-color: #fff;
+            padding: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 8px solid #000;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 15px 30px;
+            border: 8px solid #000;
+            background: #FF6EC7;
+            box-shadow: 8px 8px 0px #000;
+            transition: all 0.2s;
+            font-family: 'DelaGothicOne';
+        }
+
+        .back-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        .page-title {
+            font-family: 'ZCOOLQingKeHuangYou-Regular';
+            font-size: 72px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #000;
+            text-shadow: 4px 4px 0px #FF6B35;
+        }
+
+        .user-profile {
+            width: 80px;
+            height: 80px;
+            background: #2E5BFF;
+            border: 8px solid #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #fff;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            grid-column: 1 / 4;
+            grid-row: 2 / 4;
+            background-color: #FF6B35;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            border-right: 8px solid #000;
+        }
+
+        .info-card {
+            padding: 40px;
+            border-bottom: 8px solid #000;
+        }
+
+        .info-card:last-child {
+            border-bottom: none;
+            flex-grow: 1;
+            background-color: #8C52FF;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'DelaGothicOne';
+            font-size: 80px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-family: 'AlibabaSans-Medium';
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+
+        .decorative-icon {
+            font-size: 120px;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            grid-column: 4 / 13;
+            grid-row: 3;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            align-content: start;
+            overflow-y: auto;
+        }
+
+        .memory-card {
+            background: #fff;
+            border: 8px solid #000;
+            box-shadow: 10px 10px 0px #000;
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+
+        .memory-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 14px 14px 0px #000;
+        }
+
+        .memory-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            border-bottom: 8px solid #000;
+        }
+
+        .memory-info {
+            padding: 20px;
+        }
+
+        .memory-title {
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .memory-meta {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .memory-movie {
+            font-size: 16px;
+            color: #2E5BFF;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 6px solid #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .memory-card:hover .play-icon {
+            opacity: 1;
+        }
+
+        /* 收藏按钮 */
+        .memory-favorite-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 70px;
+            width: 45px;
+            height: 45px;
+            background: #FF6EC7;
+            border: 4px solid #000;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .memory-favorite-btn.active {
+            background: #ff0080;
+        }
+
+        .memory-card:hover .memory-favorite-btn {
+            display: flex;
+        }
+
+        .memory-favorite-btn:hover {
+            background: #ff0080;
+            transform: scale(1.15);
+        }
+
+        .memory-favorite-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        /* 删除按钮 */
+        .memory-delete-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 45px;
+            height: 45px;
+            background: #ff4444;
+            border: 4px solid #000;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .memory-card:hover .memory-delete-btn {
+            display: flex;
+        }
+
+        .memory-delete-btn:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        .memory-delete-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .empty-gallery {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 100px;
+            min-height: 400px;
+        }
+
+        .empty-icon {
+            font-size: 120px;
+            opacity: 0.2;
+            margin-bottom: 30px;
+        }
+
+        .empty-text {
+            font-size: 24px;
+            color: #999;
+            font-weight: bold;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            grid-column: 4 / 13;
+            grid-row: 2;
+            background: #fff;
+            border-bottom: 8px solid #000;
+            padding: 20px 40px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            border: 4px solid #000;
+            background: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #FFD93D;
+        }
+
+        .filter-btn.active {
+            background: #2E5BFF;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="back-btn" onclick="navigateTo('/')">
+                <i class="ri-arrow-left-line"></i>
+                <span>BACK</span>
+            </div>
+            <h1 class="page-title">MY MEMORY</h1>
+            <div class="user-profile">
+                <i class="ri-user-smile-line"></i>
+            </div>
+        </header>
+
+        <!-- Info Panel -->
+        <aside class="info-panel">
+            <div class="info-card">
+                <div class="stat-number" id="totalMovies">0</div>
+                <div class="stat-label">Total Movies</div>
+            </div>
+
+            <div class="info-card">
+                <div class="stat-number" id="totalLocations">0</div>
+                <div class="stat-label">Locations</div>
+            </div>
+
+            <div class="info-card">
+                <div class="decorative-icon">
+                    <i class="ri-movie-2-line"></i>
+                </div>
+                <div class="stat-label" style="font-size: 18px; line-height: 1.6;">
+                    每一帧都是<br>
+                    你的故事<br>
+                    EVERY FRAME<br>
+                    YOUR STORY
+                </div>
+            </div>
+        </aside>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <span style="font-weight: bold; margin-right: 10px;">筛选:</span>
+            <button class="filter-btn active" onclick="filterMovies('all')">全部</button>
+            <button class="filter-btn" onclick="filterMovies('recent')">最近</button>
+            <button class="filter-btn" onclick="filterMovies('favorites')">收藏</button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div class="gallery-grid" id="galleryGrid">
+            <div class="empty-gallery">
+                <div class="empty-icon"><i class="ri-film-line"></i></div>
+                <p class="empty-text">加载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movie Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-title" id="modalTitle">大片详情</div>
+            <div id="modalContent">
+                <!-- 动态填充，包括按钮 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        // 登录检查 - 未登录跳转到登录页
+        (function() {
+            const userId = localStorage.getItem('current_user_id');
+            if (!userId) {
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+    <script src="js/common.js"></script>
+    <script src="js/memory.js"></script>
+</body>
+</html>

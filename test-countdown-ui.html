@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>倒计时机制测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    h1 {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #2D3748;
+    }
+    
+    .subtitle {
+      color: #718096;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    .test-section {
+      background: #F7FAFC;
+      border: 3px solid #000;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .test-section h2 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 15px;
+      color: #2D3748;
+    }
+    
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 2px solid #E2E8F0;
+    }
+    
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    
+    .info-label {
+      font-weight: 700;
+      color: #4A5568;
+    }
+    
+    .info-value {
+      color: #2D3748;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .timer {
+      font-size: 48px;
+      font-weight: 900;
+      text-align: center;
+      color: #667eea;
+      margin: 20px 0;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .btn {
+      background: #667eea;
+      color: white;
+      border: 3px solid #000;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn-danger {
+      background: #F56565;
+    }
+    
+    .btn-danger:hover {
+      background: #E53E3E;
+    }
+    
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    
+    .status-traveling {
+      background: #C6F6D5;
+      color: #22543D;
+    }
+    
+    .status-completed {
+      background: #FED7D7;
+      color: #742A2A;
+    }
+    
+    .log {
+      background: #2D3748;
+      color: #E2E8F0;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 20px;
+    }
+    
+    .log-entry {
+      margin-bottom: 5px;
+    }
+    
+    .log-time {
+      color: #A0AEC0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 倒计时机制测试</h1>
+    <p class="subtitle">测试前端关闭后倒计时是否继续，以及重新打开页面时的状态同步</p>
+    
+    <div class="test-section">
+      <h2>📊 当前状态</h2>
+      <div class="info-row">
+        <span class="info-label">用户</span>
+        <span class="info-value" id="username">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">旅行状态</span>
+        <span class="info-value" id="travel-status">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">当前景点</span>
+        <span class="info-value" id="current-spot">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">景点索引</span>
+        <span class="info-value" id="spot-index">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">预计完成时间</span>
+        <span class="info-value" id="expected-time">-</span>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>⏱️ 倒计时</h2>
+      <div class="timer" id="timer">--:--</div>
+      <div style="text-align: center;">
+        <button class="btn" onclick="startTest()">🚀 开始测试</button>
+        <button class="btn btn-danger" onclick="stopTest()">⏹️ 停止测试</button>
+        <button class="btn" onclick="refreshStatus()">🔄 刷新状态</button>
+        <button class="btn" onclick="clearLog()">🗑️ 清空日志</button>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>📝 测试日志</h2>
+      <div class="log" id="log"></div>
+    </div>
+    
+    <div class="test-section">
+      <h2>📖 测试说明</h2>
+      <ol style="padding-left: 20px; line-height: 1.8;">
+        <li>点击"开始测试"按钮，模拟开始旅行</li>
+        <li>观察倒计时是否正常递减</li>
+        <li>关闭浏览器标签页（或最小化窗口）</li>
+        <li>等待1-2分钟后重新打开页面</li>
+        <li>检查倒计时是否从正确的时间继续</li>
+        <li>如果时间已过期，应该自动推进到下一个景点</li>
+      </ol>
+    </div>
+  </div>
+  
+  <script>
+    let testInterval = null;
+    let expectedCompleteTime = null;
+    let currentSpotIndex = 0;
+    const spots = ['天安门广场', '故宫博物院', '颐和园', '长城', '天坛'];
+    
+    function log(message) {
+      const logEl = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `<span class="log-time">[${time}]</span> ${message}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    
+    function updateUI() {
+      document.getElementById('username').textContent = 'youyi';
+      document.getElementById('current-spot').textContent = spots[currentSpotIndex];
+      document.getElementById('spot-index').textContent = `${currentSpotIndex + 1} / ${spots.length}`;
+      
+      if (expectedCompleteTime) {
+        document.getElementById('expected-time').textContent = new Date(expectedCompleteTime).toLocaleString();
+        document.getElementById('travel-status').innerHTML = '<span class="status status-traveling">旅行中</span>';
+      } else {
+        document.getElementById('expected-time').textContent = '-';
+        document.getElementById('travel-status').innerHTML = '<span class="status status-completed">未开始</span>';
+      }
+    }
+    
+    function updateTimer() {
+      if (!expectedCompleteTime) {
+        document.getElementById('timer').textContent = '--:--';
+        return;
+      }
+      
+      const now = Date.now();
+      const remainingMs = expectedCompleteTime - now;
+      
+      if (remainingMs <= 0) {
+        document.getElementById('timer').textContent = '00:00';
+        log('⏰ 倒计时结束，自动推进到下一个景点');
+        
+        // 模拟推进到下一个景点
+        currentSpotIndex++;
+        if (currentSpotIndex >= spots.length) {
+          log('🎉 所有景点已完成！');
+          stopTest();
+          return;
+        }
+        
+        // 设置下一个景点的完成时间（1分钟后）
+        expectedCompleteTime = Date.now() + 60 * 1000;
+        localStorage.setItem('test-expected-time', expectedCompleteTime);
+        localStorage.setItem('test-spot-index', currentSpotIndex);
+        
+        log(`📍 推进到景点: ${spots[currentSpotIndex]}`);
+        updateUI();
+        return;
+      }
+      
+      const remainingSeconds = Math.floor(remainingMs / 1000);
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      document.getElementById('timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    
+    function startTest() {
+      if (testInterval) {
+        log('⚠️ 测试已在进行中');
+        return;
+      }
+      
+      // 设置第一个景点的完成时间（1分钟后）
+      currentSpotIndex = 0;
+      expectedCompleteTime = Date.now() + 60 * 1000;
+      
+      // 保存到 localStorage（模拟数据库）
+      localStorage.setItem('test-expected-time', expectedCompleteTime);
+      localStorage.setItem('test-spot-index', currentSpotIndex);
+      
+      log('🚀 开始测试旅行');
+      log(`📍 当前景点: ${spots[currentSpotIndex]}`);
+      log(`⏰ 预计完成时间: ${new Date(expectedCompleteTime).toLocaleString()}`);
+      
+      updateUI();
+      
+      // 启动倒计时
+      testInterval = setInterval(updateTimer, 1000);
+      updateTimer();
+    }
+    
+    function stopTest() {
+      if (testInterval) {
+        clearInterval(testInterval);
+        testInterval = null;
+      }
+      
+      expectedCompleteTime = null;
+      currentSpotIndex = 0;
+      
+      localStorage.removeItem('test-expected-time');
+      localStorage.removeItem('test-spot-index');
+      
+      log('⏹️ 测试已停止');
+      updateUI();
+      updateTimer();
+    }
+    
+    function refreshStatus() {
+      // 从 localStorage 恢复状态（模拟从数据库读取）
+      const savedTime = localStorage.getItem('test-expected-time');
+      const savedIndex = localStorage.getItem('test-spot-index');
+      
+      if (savedTime) {
+        expectedCompleteTime = parseInt(savedTime);
+        currentSpotIndex = parseInt(savedIndex) || 0;
+        
+        log('🔄 从存储恢复状态');
+        log(`📍 当前景点: ${spots[currentSpotIndex]}`);
+        log(`⏰ 预计完成时间: ${new Date(expectedCompleteTime).toLocaleString()}`);
+        
+        // 检查是否已过期
+        const now = Date.now();
+        const remainingMs = expectedCompleteTime - now;
+        
+        if (remainingMs <= 0) {
+          log('⚠️ 时间已过期，需要推进景点');
+          
+          // 计算应该推进多少个景点
+          const expiredSeconds = Math.abs(Math.floor(remainingMs / 1000));
+          const spotsToAdvance = Math.floor(expiredSeconds / 60) + 1;
+          
+          currentSpotIndex += spotsToAdvance;
+          if (currentSpotIndex >= spots.length) {
+            log('🎉 所有景点已完成！');
+            stopTest();
+            return;
+          }
+          
+          // 设置新的完成时间
+          expectedCompleteTime = Date.now() + 60 * 1000;
+          localStorage.setItem('test-expected-time', expectedCompleteTime);
+          localStorage.setItem('test-spot-index', currentSpotIndex);
+          
+          log(`📍 推进到景点: ${spots[currentSpotIndex]}`);
+        } else {
+          const remainingSeconds = Math.floor(remainingMs / 1000);
+          log(`⏱️ 剩余时间: ${remainingSeconds} 秒`);
+        }
+        
+        updateUI();
+        
+        // 重新启动倒计时
+        if (testInterval) clearInterval(testInterval);
+        testInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+      } else {
+        log('❌ 没有找到保存的状态');
+      }
+    }
+    
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+      log('🗑️ 日志已清空');
+    }
+    
+    // 页面加载时自动恢复状态
+    window.addEventListener('load', () => {
+      log('✅ 页面已加载');
+      
+      const savedTime = localStorage.getItem('test-expected-time');
+      if (savedTime) {
+        log('🔍 检测到保存的状态，自动恢复...');
+        refreshStatus();
+      } else {
+        log('ℹ️ 没有保存的状态，请点击"开始测试"');
+      }
+    });
+    
+    // 页面卸载时记录
+    window.addEventListener('beforeunload', () => {
+      if (expectedCompleteTime) {
+        console.log('📤 页面即将关闭，状态已保存到 localStorage');
+      }
+    });
+  </script>
+</body>
+</html>

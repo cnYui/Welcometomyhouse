@@ -1,0 +1,2 @@
+# 本项目主要使用Node.js，Python仅用于启动脚本
+# 无需额外Python依赖

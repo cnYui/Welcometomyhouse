@@ -1,0 +1,13 @@
+{
+  "name": "welcome-to-my-house-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for Welcome to my house project",
+  "scripts": {
+    "start": "http-server . -p 3100 --cors -o",
+    "start:3101": "http-server . -p 3101 --cors -o",
+    "start:3102": "http-server . -p 3102 --cors -o"
+  },
+  "keywords": ["frontend", "static"],
+  "author": "",
+  "license": "MIT"
+}

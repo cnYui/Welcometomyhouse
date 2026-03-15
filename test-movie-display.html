@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>测试电影显示</title>
+</head>
+<body>
+    <h1>测试最新生成的电影大片</h1>
+    <div id="result"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:7860/api';
+        
+        async function testMovie() {
+            try {
+                // 获取最新的电影
+                const response = await fetch(`${API_BASE_URL}/movies/5`);
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error);
+                }
+                
+                const movie = data.data;
+                console.log('电影数据:', movie);
+                
+                // 构建URL
+                const imageUrl = movie.generated_image.startsWith('http') 
+                    ? movie.generated_image 
+                    : `${API_BASE_URL.replace('/api', '')}${movie.generated_image}`;
+                
+                const audioUrl = movie.audio_url.startsWith('http') 
+                    ? movie.audio_url 
+                    : `${API_BASE_URL.replace('/api', '')}${movie.audio_url}`;
+                
+                console.log('图片URL:', imageUrl);
+                console.log('音频URL:', audioUrl);
+                
+                // 显示
+                document.getElementById('result').innerHTML = `
+                    <h2>${movie.movie_name}</h2>
+                    <p>字幕: ${movie.subtitle}</p>
+                    <h3>图片:</h3>
+                    <img src="${imageUrl}" style="max-width: 600px; border: 2px solid #000;">
+                    <h3>音频:</h3>
+                    <audio controls src="${audioUrl}"></audio>
+                    <p>图片路径: ${movie.generated_image}</p>
+                    <p>音频路径: ${movie.audio_url}</p>
+                    <p>完整图片URL: ${imageUrl}</p>
+                    <p>完整音频URL: ${audioUrl}</p>
+                `;
+                
+                // 测试图片加载
+                const img = new Image();
+                img.onload = () => console.log('✅ 图片加载成功');
+                img.onerror = (e) => console.error('❌ 图片加载失败:', e);
+                img.src = imageUrl;
+                
+                // 测试音频加载
+                const audio = new Audio();
+                audio.oncanplay = () => console.log('✅ 音频加载成功');
+                audio.onerror = (e) => console.error('❌ 音频加载失败:', e);
+                audio.src = audioUrl;
+                
+            } catch (error) {
+                console.error('错误:', error);
+                document.getElementById('result').innerHTML = `<p style="color: red;">错误: ${error.message}</p>`;
+            }
+        }
+        
+        testMovie();
+    </script>
+</body>
+</html>

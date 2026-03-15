@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  welcome-to-my-house:
+    build: .
+    container_name: welcome-to-my-house
+    ports:
+      # 映射内部端口 7860 到外部端口 61150
+      - "61150:7860"
+    volumes:
+      # 持久化上传文件和数据库
+      - ./data/uploads:/app/backend/uploads
+      - ./data/database:/app/backend/database
+    environment:
+      - NODE_ENV=production
+      - PORT=7860
+      - HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

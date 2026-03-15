@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>分身旅行 - Welcome to my house</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- 加载配置文件 -->
+    <script src="config.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/agent-travel.css">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- ====== HEADER ====== -->
+        <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:#000;border-bottom:4px solid #000;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div onclick="navigateTo('/')" style="width:40px;height:40px;background:#FFE600;border:3px solid #000;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;font-weight:900;">
+                    <i class="ri-arrow-left-line"></i>
+                </div>
+                <span style="font-size:22px;font-weight:900;color:#FFE600;letter-spacing:2px;text-transform:uppercase;">Agent Travel</span>
+            </div>
+        </header>
+
+        <!-- ====== TAB NAVIGATION ====== -->
+        <nav class="travel-tabs">
+            <button class="tab-btn active" data-tab="map" onclick="switchTab('map')">
+                <span class="tab-icon"><i class="ri-map-pin-line"></i></span> 地图旅行
+            </button>
+            <button class="tab-btn" data-tab="diaries" onclick="switchTab('diaries')">
+                <span class="tab-icon"><i class="ri-book-open-line"></i></span> 旅行日记
+            </button>
+            <button class="tab-btn" data-tab="memories" onclick="switchTab('memories')">
+                <span class="tab-icon"><i class="ri-brain-line"></i></span> 我的记忆
+            </button>
+            <button class="tab-btn" data-tab="room" onclick="switchTab('room')">
+                <span class="tab-icon"><i class="ri-user-line"></i></span> 我的房间
+            </button>
+        </nav>
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: MAP PAGE                                              -->
+        <!-- ============================================================ -->
+        <div id="tab-map" class="tab-content active">
+            <div class="map-layout">
+                <!-- Left sidebar -->
+                <div class="map-sidebar" id="mapSidebar">
+                    <!-- Route info (dynamic) -->
+                    <div id="mapRouteInfo" style="margin-bottom:12px;"></div>
+                    <!-- Travel status (dynamic) -->
+                    <div id="mapTravelStatus" style="margin-bottom:12px;"></div>
+                    <!-- Timer -->
+                    <div id="mapTimer" style="margin-bottom:12px;display:none;">
+                        <div class="timer-display" id="timerDisplay">00:00</div>
+                    </div>
+                    <!-- Generating diary indicator -->
+                    <div id="mapGeneratingDiary" style="display:none;margin-bottom:12px;">
+                        <div class="travel-status generating">
+                            <i class="ri-loader-4-line animate-spin"></i> 正在生成旅游笔记...
+                        </div>
+                    </div>
+                    <!-- Action button -->
+                    <div id="mapActionBtn" style="margin-bottom:16px;"></div>
+                    <!-- Travel plan (dynamic) -->
+                    <div id="mapTravelPlan"></div>
+                    <!-- No agent state -->
+                    <div id="mapEmptyState" style="display:none;">
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="ri-compass-3-line"></i></div>
+                            <div class="empty-title">还没有开始旅行</div>
+                            <div class="empty-desc">前往"我的房间"设置起始位置</div>
+                            <button class="nb-btn nb-btn-primary" style="margin-top:16px;" onclick="switchTab('room')">前往设置</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Map -->
+                <div class="map-container">
+                    <div id="travelMap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: DIARIES PAGE                                          -->
+        <!-- ============================================================ -->
+        <div id="tab-diaries" class="tab-content">
+            <div class="page-padding">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">旅行笔记</div>
+                        <div class="section-subtitle">你的 AI 记录的每一段旅途见闻</div>
+                    </div>
+                </div>
+                <div id="diariesList">
+                    <div class="empty-state">
+                        <div class="empty-icon">✨</div>
+                        <div class="empty-title">还没有旅行笔记</div>
+                        <div class="empty-desc">开始一段旅行，你的分身将为你记录沿途的故事</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 3: MEMORIES PAGE                                         -->
+        <!-- ============================================================ -->
+        <div id="tab-memories" class="tab-content">
+            <div class="page-padding">
+                <!-- Local Memories -->
+                <div style="margin-bottom:40px;">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">本地记忆</div>
+                            <div class="section-subtitle">AI 智能分类整理你的个人信息</div>
+                        </div>
+                        <button class="nb-btn nb-btn-primary" onclick="openAddMemoryModal()">
+                            <i class="ri-add-line"></i> 添加记忆
+                        </button>
+                    </div>
+                    <div id="localMemoriesList">
+                        <div class="empty-state">
+                            <div class="empty-icon">🧠</div>
+                            <div class="empty-title">还没有本地记忆</div>
+                            <div class="empty-desc">点击添加记忆按钮，粘贴你的个人信息，AI 会自动分类整理</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SecondMe Memories -->
+                <div>
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">SecondMe 记忆</div>
+                            <div class="section-subtitle">来自 SecondMe 的知识库</div>
+                        </div>
+                        <button class="nb-btn nb-btn-purple" id="syncMemoriesBtn" onclick="syncSecondMeMemories()" style="display:none;">
+                            <i class="ri-refresh-line"></i> 同步记忆
+                        </button>
+                    </div>
+                    <div id="secondMeMemoriesList">
+                        <div class="empty-state">
+                            <div class="empty-icon">🤖</div>
+                            <div class="empty-title">未登录 SecondMe</div>
+                            <div class="empty-desc">请先登录 SecondMe 账号以查看您的记忆</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 4: ROOM PAGE                                             -->
+        <!-- ============================================================ -->
+        <div id="tab-room" class="tab-content">
+            <div class="room-container" id="roomContent">
+                <!-- Dynamic content rendered by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== SCRIPTS ====== -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // 登录检查 - 未登录跳转到登录页
+        (function() {
+            const userId = localStorage.getItem('current_user_id');
+            if (!userId) {
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+    <script src="js/common.js"></script>
+    <script src="js/agent-travel-services.js"></script>
+    <script src="js/agent-travel-app.js"></script>
+</body>
+</html>

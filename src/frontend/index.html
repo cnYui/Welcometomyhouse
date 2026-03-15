@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>Welcome to my house</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-text">WELCOME TO<br>MY HOUSE</div>
+            </div>
+            <nav class="nav">
+                <div class="nav-item active" onclick="navigateTo('/')">首页 HOME</div>
+                <div class="nav-item" onclick="navigateTo('/journey')">我的行程 TRIP</div>
+                <div class="nav-item" onclick="navigateTo('/myhouse')">一键 MY HOUSE</div>
+                <div class="nav-item" onclick="navigateTo('/memory')">我的记忆 MEMORY</div>
+                <div class="nav-item" onclick="navigateTo('agent-travel.html')">分身旅行 AGENT</div>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <div class="checkerboard-bg"></div>
+                <div class="hero-title">WELCOME TO<br>MY HOUSE</div>
+                <div class="hero-subtitle">欢迎来到,我的主场</div>
+                <div class="cta-button" onclick="navigateTo('/journey')">
+                    START NOW <i class="ri-arrow-right-line"></i>
+                </div>
+                <div class="deco-sticker sticker-1">NEW!</div>
+            </section>
+
+            <!-- Stats Box -->
+            <div class="stats-box pattern-dots">
+                <i class="ri-compass-3-line stats-deco"></i>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalJourneys">0</div>
+                    <div class="stat-label">记录点亮</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalLocations">0</div>
+                    <div class="stat-label">城市足迹</div>
+                </div>
+                <div style="margin-top: auto; font-size: 14px; opacity: 0.8; font-weight: 600;">
+                    EXPLORE THE UNKNOWN <br> CREATE YOUR LEGEND
+                </div>
+            </div>
+
+            <!-- Feature Grid -->
+            <div class="feature-grid">
+                <!-- Card 1 -->
+                <div class="feature-card" onclick="navigateTo('/journey')">
+                    <div class="card-tag">#01 TRIP</div>
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-map-pin-user-fill"></i>
+                    </div>
+                    <div class="feature-title">我的行程</div>
+                    <div class="feature-desc">记录你的每一次足迹,点亮世界地图</div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="feature-card" onclick="navigateTo('/myhouse')">
+                    <div class="card-tag">#02 MOVIE</div>
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-movie-2-line"></i>
+                    </div>
+                    <div class="feature-title">一键My House</div>
+                    <div class="feature-desc">智能生成电影大片,你是生活的主角</div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="feature-card" onclick="navigateTo('/memory')">
+                    <div class="card-tag">#03 MEMORY</div>
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-film-line"></i>
+                    </div>
+                    <div class="feature-title">我的记忆</div>
+                    <div class="feature-desc">珍藏每一帧感动,随时回味精彩</div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="feature-card" onclick="navigateTo('/agent-travel')">
+                    <div class="card-tag">#04 SOCIAL</div>
+                    <div class="feature-icon-wrapper">
+                        <i class="ri-earth-line"></i>
+                    </div>
+                    <div class="feature-title">看见世界</div>
+                    <div class="feature-desc">好友漫游功能,探索朋友眼中的世界</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div>© 2026 WELCOME TO MY HOUSE. ALL RIGHTS RESERVED.</div>
+            <div class="social-icons">
+                <i class="ri-instagram-line"></i>
+                <i class="ri-twitter-x-line"></i>
+                <i class="ri-youtube-fill"></i>
+            </div>
+            <button class="reset-btn" onclick="resetAllData()">
+                <i class="ri-delete-bin-line"></i> RESET
+            </button>
+        </footer>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        // 首页登录检查 - 未登录跳转到登录页
+        (function() {
+            const userId = localStorage.getItem('current_user_id');
+            if (!userId) {
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+    <script src="js/common.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>

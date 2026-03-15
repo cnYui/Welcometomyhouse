@@ -1,0 +1,540 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Memory - Neo Brutalism UI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        /* Fonts */
+        @font-face {
+            font-family: 'AlibabaSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Regular.otf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Medium.otf');
+        }
+        @font-face {
+            font-family: 'ZCOOLQingKeHuangYou-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/ZCOOLQingKeHuangYou-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'DelaGothicOne-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/DelaGothicOne-Regular.ttf');
+        }
+
+        /* Variables */
+        :root {
+            --border-width: 8px; /* Slightly adjusted for better visual balance on 1920px */
+            --color-black: #000000;
+            --color-white: #ffffff;
+            --color-orange: #FF6B35;
+            --color-blue: #2E5BFF;
+            --color-purple: #8C52FF;
+            --color-yellow: #FFD93D;
+            --color-pink: #FF6EC7;
+            --color-green: #00E096;
+            --font-main: 'AlibabaSans-Regular', sans-serif;
+            --font-medium: 'AlibabaSans-Medium', sans-serif;
+            --font-display: 'DelaGothicOne-Regular', cursive;
+            --font-chinese-display: 'ZCOOLQingKeHuangYou-Regular', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 1920px;
+            background-color: var(--color-yellow);
+            font-family: var(--font-main);
+            color: var(--color-black);
+            overflow-x: hidden;
+            /* Iconic Checkerboard Background */
+            background-image: 
+                linear-gradient(45deg, #000 25%, transparent 25%), 
+                linear-gradient(-45deg, #000 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #000 75%), 
+                linear-gradient(-45deg, transparent 75%, #000 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+            /* Overlay with solid color to make it pattern not full black */
+            position: relative;
+        }
+
+        /* Overlay to tint the checkerboard */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-yellow);
+            opacity: 0.92;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            padding: 60px;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 0; /* Neo-brutalism often uses adjacent borders */
+            border: var(--border-width) solid var(--color-black);
+            background: var(--color-white);
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 20px 20px 0px var(--color-black);
+        }
+
+        /* General Card Style */
+        .card {
+            border-right: var(--border-width) solid var(--color-black);
+            border-bottom: var(--border-width) solid var(--color-black);
+            padding: 30px;
+            position: relative;
+            background: var(--color-white);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* No border right for the last column elements if needed, handled by grid layout mostly */
+        
+        /* Header Section */
+        .header {
+            grid-column: 1 / -1;
+            background-color: var(--color-white);
+            padding: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: var(--border-width) solid var(--color-black);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 15px 30px;
+            border: var(--border-width) solid var(--color-black);
+            background: var(--color-pink);
+            box-shadow: 8px 8px 0px var(--color-black);
+            transition: all 0.2s;
+            font-family: var(--font-display);
+        }
+        .back-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0px var(--color-black);
+        }
+
+        .page-title {
+            font-family: var(--font-chinese-display);
+            font-size: 72px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-black);
+            text-shadow: 4px 4px 0px var(--color-orange);
+        }
+
+        .user-profile {
+            width: 80px;
+            height: 80px;
+            background: var(--color-blue);
+            border: var(--border-width) solid var(--color-black);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--color-white);
+        }
+
+        /* Main Content - Left Side Info Panel */
+        .info-panel {
+            grid-column: 1 / 4;
+            background-color: var(--color-orange);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .info-card {
+            padding: 40px;
+            border-bottom: var(--border-width) solid var(--color-black);
+        }
+        .info-card:last-child {
+            border-bottom: none;
+            flex-grow: 1;
+            background-color: var(--color-purple);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 80px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        .stat-label {
+            font-family: var(--font-medium);
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+
+        .decorative-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            filter: drop-shadow(8px 8px 0px var(--color-black));
+        }
+
+        /* Movie Grid Section */
+        .movie-grid {
+            grid-column: 4 / 13;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background-color: var(--color-white);
+        }
+
+        .movie-card {
+            border-right: var(--border-width) solid var(--color-black);
+            border-bottom: var(--border-width) solid var(--color-black);
+            position: relative;
+            background: var(--color-white);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            transition: transform 0.3s;
+        }
+
+        .movie-card:nth-child(3n) {
+            border-right: none;
+        }
+        
+        .movie-image-container {
+            height: 65%;
+            width: 100%;
+            border-bottom: var(--border-width) solid var(--color-black);
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        .movie-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(120%);
+            transition: filter 0.3s;
+        }
+        
+        .movie-card:hover .movie-image {
+            filter: grayscale(0%) contrast(100%);
+        }
+
+        .tag-pill {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--color-yellow);
+            border: 4px solid var(--color-black);
+            padding: 8px 16px;
+            font-family: var(--font-display);
+            font-size: 16px;
+            box-shadow: 4px 4px 0px var(--color-black);
+            z-index: 2;
+        }
+
+        .movie-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--color-white);
+        }
+
+        .movie-quote {
+            font-family: var(--font-chinese-display);
+            font-size: 28px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            color: var(--color-black);
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: auto;
+        }
+
+        .meta-date {
+            font-family: var(--font-medium);
+            font-size: 18px;
+            color: #555;
+            background: #eee;
+            padding: 5px 10px;
+            border: 3px solid var(--color-black);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--color-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px var(--color-black);
+            transition: all 0.2s;
+        }
+        .icon-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--color-black);
+        }
+
+        .btn-save { background-color: var(--color-green); }
+        .btn-share { background-color: var(--color-blue); color: white; }
+        .btn-delete { background-color: var(--color-pink); }
+
+        /* Bottom Section */
+        .bottom-bar {
+            grid-column: 1 / -1;
+            background-color: var(--color-black);
+            color: var(--color-white);
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: var(--border-width) solid var(--color-black); /* Redundant visually but keeps grid clean */
+        }
+
+        .bottom-text {
+            font-family: var(--font-medium);
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        .bottom-action-btn {
+            background: var(--color-yellow);
+            color: var(--color-black);
+            border: 6px solid var(--color-white);
+            padding: 15px 40px;
+            font-family: var(--font-display);
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 8px 8px 0px var(--color-purple);
+            transition: all 0.2s;
+        }
+        .bottom-action-btn:hover {
+            box-shadow: 12px 12px 0px var(--color-purple);
+            transform: translate(-2px, -2px);
+        }
+
+        /* Decorative Grid Fills */
+        .grid-decoration {
+            border-right: var(--border-width) solid var(--color-black);
+            border-bottom: var(--border-width) solid var(--color-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            overflow: hidden;
+        }
+        
+        .pattern-dots {
+            background-image: radial-gradient(var(--color-black) 20%, transparent 20%);
+            background-size: 20px 20px;
+            background-color: var(--color-white);
+        }
+        
+        .pattern-lines {
+            background: repeating-linear-gradient(
+                45deg,
+                var(--color-blue),
+                var(--color-blue) 10px,
+                var(--color-white) 10px,
+                var(--color-white) 20px
+            );
+        }
+
+        /* Unique card color accents */
+        .card-accent-1 { background-color: #ffe5ec; }
+        .card-accent-2 { background-color: #e0f7fa; }
+        .card-accent-3 { background-color: #f3e5f5; }
+        .card-accent-4 { background-color: #fff8e1; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <button class="back-btn">
+                <i class="ri-arrow-left-line"></i> BACK
+            </button>
+            <h1 class="page-title">我的记忆档案库 / MEMORY ARCHIVE</h1>
+            <div class="user-profile">
+                <i class="ri-user-smile-line"></i>
+            </div>
+        </header>
+
+        <!-- Sidebar Info -->
+        <aside class="info-panel">
+            <div class="info-card">
+                <div class="stat-number">128</div>
+                <div class="stat-label">Total Movies</div>
+            </div>
+            <div class="info-card" style="background-color: var(--color-pink);">
+                <div class="stat-number">42</div>
+                <div class="stat-label">This Month</div>
+            </div>
+            <div class="info-card pattern-dots" style="height: 200px; border-bottom: var(--border-width) solid var(--color-black);">
+                <!-- Pattern Filler -->
+            </div>
+            <div class="info-card">
+                <i class="ri-movie-2-line decorative-icon"></i>
+                <div style="font-family: var(--font-chinese-display); font-size: 36px; line-height: 1.2;">
+                    人生就像<br>一场电影
+                </div>
+                <p style="margin-top: 20px; font-family: var(--font-medium); font-size: 18px; opacity: 0.8;">
+                    Every frame is a story. <br> Keep rolling.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Movie Grid -->
+        <main class="movie-grid">
+            <!-- Movie Item 1 -->
+            <div class="movie-card card-accent-1">
+                <div class="tag-pill">SCI-FI</div>
+                <div class="movie-image-container">
+                    <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=600&auto=format&fit=crop" class="movie-image" alt="Movie Scene">
+                </div>
+                <div class="movie-content">
+                    <div class="movie-quote">“我们一直仰望星空，思索我们在宇宙中的位置。”</div>
+                    <div class="movie-meta">
+                        <div class="meta-date">2023.10.24</div>
+                        <div class="action-buttons">
+                            <div class="icon-btn btn-save"><i class="ri-heart-line"></i></div>
+                            <div class="icon-btn btn-share"><i class="ri-share-forward-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie Item 2 -->
+            <div class="movie-card card-accent-2">
+                <div class="tag-pill" style="background: var(--color-purple); color: white;">DRAMA</div>
+                <div class="movie-image-container">
+                    <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=600&auto=format&fit=crop" class="movie-image" alt="Movie Scene">
+                </div>
+                <div class="movie-content">
+                    <div class="movie-quote">“生活就像一盒巧克力，你永远不知道下一颗是什么味道。”</div>
+                    <div class="movie-meta">
+                        <div class="meta-date">2023.10.22</div>
+                        <div class="action-buttons">
+                            <div class="icon-btn btn-save"><i class="ri-heart-line"></i></div>
+                            <div class="icon-btn btn-share"><i class="ri-share-forward-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie Item 3 -->
+            <div class="movie-card card-accent-3">
+                <div class="tag-pill" style="background: var(--color-blue); color: white;">ACTION</div>
+                <div class="movie-image-container">
+                    <img src="https://images.unsplash.com/photo-1596727147705-54a9d0c93678?q=80&w=600&auto=format&fit=crop" class="movie-image" alt="Movie Scene">
+                </div>
+                <div class="movie-content">
+                    <div class="movie-quote">“能力越大，责任越大。”</div>
+                    <div class="movie-meta">
+                        <div class="meta-date">2023.10.15</div>
+                        <div class="action-buttons">
+                            <div class="icon-btn btn-save"><i class="ri-heart-line"></i></div>
+                            <div class="icon-btn btn-share"><i class="ri-share-forward-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie Item 4 -->
+            <div class="movie-card pattern-lines" style="border-right: var(--border-width) solid var(--color-black);">
+                 <!-- Decorative Filler Card -->
+                 <div style="background: #fff; border: 6px solid #000; padding: 20px; transform: rotate(-5deg); box-shadow: 10px 10px 0 #000;">
+                     <i class="ri-clapperboard-fill" style="font-size: 80px; color: var(--color-blue);"></i>
+                 </div>
+            </div>
+
+            <!-- Movie Item 5 -->
+            <div class="movie-card card-accent-4">
+                <div class="tag-pill" style="background: var(--color-orange);">ROMANCE</div>
+                <div class="movie-image-container">
+                    <img src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?q=80&w=600&auto=format&fit=crop" class="movie-image" alt="Movie Scene">
+                </div>
+                <div class="movie-content">
+                    <div class="movie-quote">“我手上的有些东西，我放不掉。”</div>
+                    <div class="movie-meta">
+                        <div class="meta-date">2023.09.30</div>
+                        <div class="action-buttons">
+                            <div class="icon-btn btn-save"><i class="ri-heart-line"></i></div>
+                            <div class="icon-btn btn-share"><i class="ri-share-forward-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie Item 6 -->
+            <div class="movie-card card-accent-1">
+                <div class="tag-pill" style="background: var(--color-green);">CLASSIC</div>
+                <div class="movie-image-container">
+                    <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=600&auto=format&fit=crop" class="movie-image" alt="Movie Scene">
+                </div>
+                <div class="movie-content">
+                    <div class="movie-quote">“有些鸟儿是关不住的，它们的羽毛太光亮了。”</div>
+                    <div class="movie-meta">
+                        <div class="meta-date">2023.09.12</div>
+                        <div class="action-buttons">
+                            <div class="icon-btn btn-save"><i class="ri-heart-line"></i></div>
+                            <div class="icon-btn btn-delete"><i class="ri-delete-bin-line"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Bar -->
+        <footer class="bottom-bar">
+            <div class="bottom-text">
+                <i class="ri-copyright-line"></i> 2024 MOVIE ARCHIVE SYSTEM / ALL RIGHTS RESERVED
+            </div>
+            <button class="bottom-action-btn">
+                GENERATE NEW MEMORY +
+            </button>
+        </footer>
+    </div>
+
+</body>
+</html>

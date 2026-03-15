@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondMe 登录回调</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/common.css">
+    <link rel="stylesheet" href="../../css/agent-travel.css">
+    <style>
+        body {
+            background: #F2F0E9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .callback-card {
+            background: #fff;
+            border: 6px solid #000;
+            box-shadow: 12px 12px 0 #000;
+            padding: 48px;
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+        }
+        .callback-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .callback-title {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+        .callback-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+        .callback-error {
+            background: #FF5A5F;
+            color: #fff;
+            border: 3px solid #000;
+            padding: 12px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="callback-card" id="callbackCard">
+        <div class="callback-icon"><i class="ri-loader-4-line animate-spin" style="display:inline-block;"></i></div>
+        <div class="callback-title">正在处理登录...</div>
+        <div class="callback-desc">请稍候，正在验证您的 SecondMe 账号</div>
+    </div>
+
+    <script src="../../config.js"></script>
+    <script src="../../js/agent-travel-services.js"></script>
+    <script>
+        (async function handleCallback() {
+            const card = document.getElementById('callbackCard');
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('code');
+            const state = params.get('state');
+            const error = params.get('error');
+
+            if (error) {
+                card.innerHTML = `
+                    <div class="callback-icon">❌</div>
+                    <div class="callback-title">登录失败</div>
+                    <div class="callback-error">${error}</div>
+                    <a href="../../agent-travel.html" style="color:#2D5BFF;font-weight:700;">返回分身旅行</a>`;
+                return;
+            }
+
+            if (!code) {
+                card.innerHTML = `
+                    <div class="callback-icon">⚠️</div>
+                    <div class="callback-title">无效的回调</div>
+                    <div class="callback-desc">缺少授权码参数</div>
+                    <a href="../../agent-travel.html" style="color:#2D5BFF;font-weight:700;">返回分身旅行</a>`;
+                return;
+            }
+
+            // Verify state
+            const savedState = sessionStorage.getItem('secondme_oauth_state');
+            if (state && savedState && state !== savedState) {
+                card.innerHTML = `
+                    <div class="callback-icon">⚠️</div>
+                    <div class="callback-title">安全验证失败</div>
+                    <div class="callback-desc">OAuth state 不匹配，请重新登录</div>
+                    <a href="../../agent-travel.html" style="color:#2D5BFF;font-weight:700;">返回分身旅行</a>`;
+                return;
+            }
+
+            try {
+                // Exchange code for token
+                await SecondMeService.handleCallback(code);
+
+                // Get user info
+                const userInfo = await SecondMeService.getUserInfo();
+                if (userInfo) {
+                    localStorage.setItem('secondme_user_info', JSON.stringify(userInfo));
+                }
+
+                // Check if we need to create a user in the backend
+                const userId = Storage.getUserId();
+                if (!userId && userInfo) {
+                    // Auto-create user with SecondMe name
+                    try {
+                        const resp = await BackendAPI.createUser(userInfo.name || 'SecondMe User');
+                        if (resp.data) {
+                            Storage.setUserId(resp.data.id);
+                        }
+                    } catch (e) {
+                        console.error('Failed to auto-create user:', e);
+                    }
+                }
+
+                card.innerHTML = `
+                    <div class="callback-icon">✅</div>
+                    <div class="callback-title">登录成功！</div>
+                    <div class="callback-desc">欢迎回来，${userInfo?.name || 'SecondMe 用户'}</div>
+                    <p style="font-size:13px;color:#888;">正在跳转...</p>`;
+
+                // Redirect to travel page
+                setTimeout(() => {
+                    window.location.href = '../../agent-travel.html';
+                }, 1500);
+
+            } catch (err) {
+                console.error('OAuth callback error:', err);
+                card.innerHTML = `
+                    <div class="callback-icon">❌</div>
+                    <div class="callback-title">登录失败</div>
+                    <div class="callback-error">${err.message || '未知错误'}</div>
+                    <a href="../../agent-travel.html" style="color:#2D5BFF;font-weight:700;">返回分身旅行</a>`;
+            }
+        })();
+    </script>
+</body>
+</html>

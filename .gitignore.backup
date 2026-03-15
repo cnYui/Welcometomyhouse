@@ -1,0 +1,46 @@
+# Node modules
+node_modules/
+src/backend/node_modules/
+
+# Database
+*.db
+*.db-journal
+src/backend/database/*.db
+
+# Environment variables (keep .env for ModelScope deployment)
+.env.local
+.env.*.local
+# Note: .env and src/backend/.env are included for deployment
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+
+# Uploads
+uploads/
+src/backend/uploads/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
